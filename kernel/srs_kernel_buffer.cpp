@@ -1,85 +1,264 @@
+#include <string.h>
+
 #include "srs_kernel_buffer.h"
 
 SrsBuffer::SrsBuffer(size_t size)
 {
+    _data = new char[size];
+    _capacity = size;
+    _read_pos = 0;
+    _write_pos = 0;
+}
 
+SrsBuffer::~SrsBuffer()
+{
+    delete[] _data;
 }
 
 SrsBuffer::SrsBuffer(const SrsBuffer& other)
 {
-
+    _data = nullptr;
+    _capacity = 0;
+    _read_pos = 0;
+    _write_pos = 0;
+    copy(other);
 }
 
 SrsBuffer::SrsBuffer(SrsBuffer&& other)
 {
-
+    _data = nullptr;
+    _capacity = 0;
+    _read_pos = 0;
+    _write_pos = 0;
+    move(std::move(other));
 }
 
 SrsBuffer& SrsBuffer::operator=(const SrsBuffer& other)
 {
-    copy(other);
+    if (this != &other) {
+        copy(other);
+    }
+
+    return *this;
 }
 
 SrsBuffer& SrsBuffer::operator=(SrsBuffer&& other)
 {
     if (this != &other) {
         move(std::move(other));
-        return *this;
     }
+
+    return *this;
 }
 
 void SrsBuffer::copy(const SrsBuffer& other)
 {
+    if (_capacity < other._capacity) {
+        delete[] _data;
+        _data = new char[other._capacity];
+    }
 
+    memcpy(_data, other._data, other._capacity);
+    _capacity = other._capacity;
+    _read_pos = other._read_pos;
+    _write_pos = other._write_pos;
 }
 
 void SrsBuffer::move(SrsBuffer&& other)
 {
+    delete[] _data;
 
+    _data = other._data;
+    _capacity = other._capacity;
+    _read_pos = other._read_pos;
+    _write_pos = other._write_pos;
+
+    other._data = nullptr;
+    other._capacity = 0;
+    other._read_pos = 0;
+    other._write_pos = 0;
 }
 
 
 char* SrsBuffer::begin_read()
 {
+    if (_read_pos == _write_pos) 
+        return nullptr;
 
+    return _data + _read_pos;
 }
 
 char* SrsBuffer::begin_write()
 {
-
+    return _data + _write_pos;
 }
 
 void SrsBuffer::retrieve(size_t size)
 {
+    if (size > _write_pos - _read_pos) {
+        retrieve_all();
+        return;
+    }
 
+    _read_pos += size;
 }
 
 void SrsBuffer::retrieve_all()
-{
-
+{   
+    _read_pos = _write_pos;
 }
 
 void SrsBuffer::written_bytes(size_t size)
 {
+    if (size > _capacity - _write_pos) {
+        _write_pos = _capacity;
+        return;
+    }
 
+    _write_pos += size;
 }
 
-size_t readable_bytes();
+size_t SrsBuffer::readable_bytes()
+{
+    return _write_pos - _read_pos;
+}
 
-size_t writeable_bytes();
+size_t SrsBuffer::writeable_bytes()
+{
+    return _capacity - _write_pos;
+}
 
-size_t capacity();
+size_t SrsBuffer::capacity()
+{
+    return _capacity;
+}
 
-void clear();
+void SrsBuffer::clear()
+{
+    _read_pos = 0;
+    _write_pos = 0;
+}
 
-void resize(size_t size);
+void SrsBuffer::resize(size_t size)
+{
+    if (size <= _capacity) return;
 
-bool require(size_t size);
+    char* new_data = new char[size];
+    memcpy(new_data, _data, _write_pos);
+    delete[] _data;
+    _data = new_data;
+    _capacity = size;
+}
 
-void compact();
+bool SrsBuffer::require(size_t size)
+{
+    if (size > writeable_bytes())
+        return false;
 
-void swap(std::vector<char>& out);
+    return true;
+}
 
-void append(const char* data, size_t size);
+void SrsBuffer::compact()
+{
+    if (_read_pos == _write_pos) {
+        clear();
+        return;
+    }
 
-void append(const std::vector<char>& data);
+    size_t size = readable_bytes();
+    memmove(_data, _data + _read_pos, size);
+    _read_pos = 0;
+    _write_pos = size;
+}
+
+bool SrsBuffer::append(const char* data, size_t size)
+{
+    if (size > writeable_bytes()) 
+        return false;
+
+    memcpy(_data + _write_pos, data, size);
+    _write_pos += size;
+
+    return true;
+}
+
+bool SrsBuffer::append(const std::vector<char>& data)
+{
+    return append(data.data(), data.size());
+}
+
+SrsMemoryBlock::SrsMemoryBlock(char* data, size_t size)
+{
+    _data = data;
+    _size = size;
+}
+
+SrsMemoryBlock::~SrsMemoryBlock()
+{
+    if (_data) {
+        delete _data;
+        _data = nullptr;
+        _size = 0;
+    }
+}
+
+SrsMemoryBlock::SrsMemoryBlock(const SrsMemoryBlock& other)
+{
+    _data = nullptr;
+    _size = 0;
+    copy(other);
+}
+
+SrsMemoryBlock::SrsMemoryBlock(SrsMemoryBlock&& other)
+{
+    _data = nullptr;
+    _size = 0;
+    move(std::move(other));
+}
+
+SrsMemoryBlock& SrsMemoryBlock::operator=(const SrsMemoryBlock& other)
+{
+    copy(other);
+}
+
+SrsMemoryBlock& SrsMemoryBlock::operator=(SrsMemoryBlock&& other)
+{
+    move(std::move(other));
+}
+
+void SrsMemoryBlock::copy(const SrsMemoryBlock& other)
+{
+    if (this == &other)
+        return;
+
+    if (_size < other._size) {
+        delete _data;
+        _data = new char[other._size];
+    }
+
+    memcpy(_data, other._data, other._size);
+    _size = other._size;
+}
+
+void SrsMemoryBlock::move(SrsMemoryBlock&& other)
+{
+    if (this == &other)
+        return;
+
+    delete _data;
+    _data = other._data;
+    _size = other._size;
+
+    other._data = nullptr;
+    other._size = 0; 
+}
+
+char* SrsMemoryBlock::data()
+{
+    return _data;
+}
+
+size_t SrsMemoryBlock::size()
+{
+    return _size;
+}

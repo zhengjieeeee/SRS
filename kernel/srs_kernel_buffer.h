@@ -6,7 +6,7 @@ class SrsBuffer
 {
 public:
     SrsBuffer(size_t size);
-    ~SrsBuffer() = default;
+    ~SrsBuffer();
 
     SrsBuffer(const SrsBuffer& other);
     SrsBuffer(SrsBuffer&& other);
@@ -37,11 +37,9 @@ public:
     
     void compact();
 
-    void swap(std::vector<char>& out);
+    bool append(const char* data, size_t size);
 
-    void append(const char* data, size_t size);
-
-    void append(const std::vector<char>& data);
+    bool append(const std::vector<char>& data);
 
 private:
     void copy(const SrsBuffer& other);
@@ -50,6 +48,32 @@ private:
 
 private:
     char* _data;
+    size_t _capacity;
     size_t _read_pos;
     size_t _write_pos;   
+};
+
+class SrsMemoryBlock
+{
+public:
+    SrsMemoryBlock(char* data, size_t size);
+    ~SrsMemoryBlock();
+
+    SrsMemoryBlock(const SrsMemoryBlock& other);
+    SrsMemoryBlock(SrsMemoryBlock&& other);
+    SrsMemoryBlock& operator=(const SrsMemoryBlock& other);
+    SrsMemoryBlock& operator=(SrsMemoryBlock&& other);
+
+    char* data();
+
+    size_t size();
+
+private:
+    void copy(const SrsMemoryBlock& other);
+
+    void move(SrsMemoryBlock&& other);
+
+private:
+    char* _data;
+    size_t _size;
 };
