@@ -1,0 +1,46 @@
+#pragma once
+
+#include <string>
+
+enum SrsErrorCode
+{
+
+};
+
+class SrsError
+{
+public:
+    static SrsError* create(int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...);
+    static SrsError* wrap(SrsError* err, int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...);
+    static int error_code(SrsError* err);
+    static std::string desc(SrsError* err);
+    static std::string desc_all(SrsError* err);
+
+    int _code;
+    int _coro_id;
+    SrsError* _wrapped;
+    std::string _msg;
+    const char* _file;
+    const char*_func;
+    int _line;
+
+private:
+    static void build_msg(std::string&msg, const char* fmt, va_list ap);
+    static void format(SrsError* err, std::string&format);
+};
+
+using srs_error_t = SrsError*;
+
+#define SRS_SUCCESS nullptr
+#define srs_error_new(code, coro_id, fmt, ...) SrsError::create(code, coro_id, __FILE__, __FUNCTIONW__, __LINE__, ##__VA_ARGS__)
+#define srs_error_wrap(err, coro_id, fmt, ...) SrsError::wrap(err, code, coro_id, __FILE__, __FUNCTIONW__, __LINE__, ##__VA_ARGS__)
+#define srs_error_free(err)                         \
+do {                                                \
+    srs_error_t cur_err = err;                      \
+    while (cur_err != nullptr) {                \
+        srs_error_t next_err = cur_err->_wrapped;   \
+        delete cur_err;                             \
+        cur_err = nullptr;                      \
+        cur_err = next_err;                         \
+    }                                               \
+} while (0)                                         \

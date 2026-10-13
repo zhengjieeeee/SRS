@@ -219,11 +219,13 @@ SrsMemoryBlock::SrsMemoryBlock(SrsMemoryBlock&& other)
 SrsMemoryBlock& SrsMemoryBlock::operator=(const SrsMemoryBlock& other)
 {
     copy(other);
+    return *this;
 }
 
 SrsMemoryBlock& SrsMemoryBlock::operator=(SrsMemoryBlock&& other)
 {
     move(std::move(other));
+    return *this;
 }
 
 void SrsMemoryBlock::copy(const SrsMemoryBlock& other)
