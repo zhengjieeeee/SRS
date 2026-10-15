@@ -98,3 +98,15 @@ std::string SrsError::desc_all(SrsError* err)
 
     return desc_all;
 }
+
+SrsError* SrsError::copy(SrsError* err)
+{
+    if (err == SRS_SUCCESS) 
+        return SRS_SUCCESS;
+
+    SrsError* root = new SrsError();
+    *root = *err;
+    root->_wrapped = copy(err->_wrapped);
+
+    return root;
+}

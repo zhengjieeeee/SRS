@@ -4,26 +4,30 @@
 
 enum SrsErrorCode
 {
-
+    // common
+    NULLPTR,
+    STOP,
+    
+    // net
 };
 
 class SrsError
 {
 public:
     static SrsError* create(int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...);
-    // Wrap an error with more context, the code is inherited from the wrapped error.
     static SrsError* wrap(SrsError* err, int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...);
     static int error_code(SrsError* err);
     static std::string desc(SrsError* err);
     static std::string desc_all(SrsError* err);
-
-    int _code;
-    int _coro_id;
-    SrsError* _wrapped;
-    std::string _msg;
-    const char* _file;
-    const char*_func;
-    int _line;
+    static SrsError* copy(SrsError* err);
+    
+    int _code = -1;
+    int _coro_id = -1;
+    SrsError* _wrapped = nullptr;
+    std::string _msg = "";
+    const char* _file = nullptr;
+    const char*_func = nullptr;
+    int _line = -1;
 
 private:
     static void build_msg(std::string&msg, const char* fmt, va_list ap);

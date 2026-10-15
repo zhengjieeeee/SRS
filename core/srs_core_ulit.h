@@ -5,6 +5,7 @@
 #include <ctime>
 #include <cstdio>
 #include <cstring>
+#include <random>
 
 inline const char* now_time()
 {
@@ -25,4 +26,20 @@ inline const char* now_time()
 
     snprintf(buf + 19, sizeof(buf) - 19, ".%03lld", (long long)ms.count());
     return buf;
+}
+
+inline std::string generate_id(size_t len = 8)
+{
+    static const char charset[] =
+        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    thread_local std::mt19937_64 rng(std::random_device{}());
+    std::uniform_int_distribution<size_t> dist(0, sizeof(charset) - 2);
+
+    std::string id;
+    id.reserve(len);
+    for (size_t i = 0; i < len; i++) {
+        id += charset[dist(rng)];
+    }
+    return id;
 }

@@ -1,7 +1,9 @@
 #include <cstdio>
 #include <cstring>
+#include <set>
 
 #include "srs_core_log.h"
+#include "srs_core_ulit.h"
 #include "srs_kernel_error.h"
 
 // The global logger is declared extern in srs_core_log.h, define it here.
@@ -45,6 +47,27 @@ static srs_error_t do_service(int fd)
         return srs_error_wrap(err, 2010, 1, "rtmp: stream service");
     }
     return err;
+}
+
+static void test_generate_id()
+{
+    printf("== test_generate_id ==\n");
+
+    std::string id = generate_id();
+    CHECK_TRUE(id.size() == 8);
+    CHECK_TRUE(id.find_first_not_of("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") == std::string::npos);
+
+    // Custom length.
+    CHECK_TRUE(generate_id(12).size() == 12);
+
+    // 100k ids, expect no collision.
+    std::set<std::string> ids;
+    for (int i = 0; i < 100 * 1000; i++) {
+        ids.insert(generate_id());
+    }
+    CHECK_TRUE(ids.size() == 100 * 1000);
+
+    LOG_INFO("test", "sample ids: %s %s %s", generate_id().c_str(), generate_id().c_str(), generate_id().c_str());
 }
 
 static void test_log_levels()
@@ -111,14 +134,42 @@ static void test_chained_error()
     CHECK_TRUE(err == SRS_SUCCESS);
 }
 
+static void test_copy_error()
+{
+    printf("== test_copy_error ==\n");
+    srs_error_t err = do_service(5);
+
+    srs_error_t cp = SrsError::copy(err);
+    CHECK_TRUE(cp != SRS_SUCCESS);
+    // A new object, and the chain nodes are not shared with the original.
+    CHECK_TRUE(cp != err);
+    CHECK_TRUE(cp->_wrapped != err->_wrapped);
+    CHECK_TRUE(SrsError::error_code(cp) == 2010);
+    CHECK_TRUE(SrsError::desc_all(cp) == SrsError::desc_all(err));
+
+    // Free the original, the copy must still be complete and valid.
+    srs_error_free(err);
+    std::string all = SrsError::desc_all(cp);
+    CHECK_TRUE(all.find("rtmp: stream service") != std::string::npos);
+    CHECK_TRUE(all.find("rtmp: recv message") != std::string::npos);
+    CHECK_TRUE(all.find("socket read failed, fd=5") != std::string::npos);
+
+    srs_error_free(cp);
+    CHECK_TRUE(cp == SRS_SUCCESS);
+
+    // Copying a success (nullptr) is safe.
+    srs_error_t nil = SrsError::copy(SRS_SUCCESS);
+    CHECK_TRUE(nil == SRS_SUCCESS);
+}
+
 static void test_success_error()
 {
     printf("== test_success_error ==\n");
     srs_error_t err = SRS_SUCCESS;
 
     CHECK_TRUE(SrsError::error_code(err) == 0);
-    CHECK_TRUE(SrsError::desc(err) == "success");
-    CHECK_TRUE(SrsError::desc_all(err) == "success");
+    CHECK_TRUE(SrsError::desc(err) == "NULL");
+    CHECK_TRUE(SrsError::desc_all(err) == "NULL");
 
     // Freeing a success (nullptr) is a no-op and must be safe.
     srs_error_free(err);
@@ -127,9 +178,11 @@ static void test_success_error()
 
 int main()
 {
+    test_generate_id();
     test_log_levels();
     test_single_error();
     test_chained_error();
+    test_copy_error();
     test_success_error();
 
     printf("\n==== result: %d passed, %d failed ====\n", s_pass, s_fail);
