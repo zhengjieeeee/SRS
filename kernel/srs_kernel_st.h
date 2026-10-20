@@ -21,7 +21,7 @@ public:
 class SrsCoroutine
 {
 public:
-    SrsCoroutine(std::shared_ptr<St_Coroutine::Scheduler> scheduler);
+    SrsCoroutine(const char* name, std::shared_ptr<St_Coroutine::Scheduler> scheduler);
     ~SrsCoroutine();
 
     srs_error_t start(std::function<void> func, bool joinable, size_t stack_size);
@@ -31,6 +31,7 @@ public:
     void stop();
 
 private:
+    std::string                  _name;
     std::function<void>          _func;
     std::shared_ptr<scheduler>   _scheduler;
     St_Coroutine::Coroutine*     _coro;
