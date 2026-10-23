@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <functional>
+#include <string>
 
 #include "3rdparty/St_Coroutine/inc/st_scheduler.h"
 #include "srs_kernel_error.h"
@@ -15,20 +16,24 @@ public:
 
     virtual void loop() = 0;
 
-    virtual void stop();
+    virtual void stop() = 0;
 };
 
 class SrsCoroutine
 {
 public:
-    SrsCoroutine(const char* name, std::shared_ptr<St_Coroutine::Scheduler> scheduler);
+    SrsCoroutine(const char* name);
     ~SrsCoroutine();
 
-    srs_error_t start(std::function<void> func, bool joinable, size_t stack_size);
+    srs_error_t start(std::function<void> func, bool joinable = true, size_t stack_size = 64 * 1024);
 
     srs_error_t pull();
 
-    void stop();
+    void stop(const std::string& reason);
+
+    bool alive();
+
+    std::string get_id();
 
 private:
     std::string                  _name;

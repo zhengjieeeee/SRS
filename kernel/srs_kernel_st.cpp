@@ -2,10 +2,10 @@
 #include "srs_kernel_log.h"
 #include "srs_core_ulit.h"
 
-SrsCoroutine::SrsCoroutine(const char* name, std::shared_ptr<St_Coroutine::Scheduler> scheduler)
+SrsCoroutine::SrsCoroutine(const char* name)
     : _name(name)
     , _func(nullptr)
-    , _scheduler(scheduler)
+    , _scheduler(St_Coroutine::Scheduler::get())
     , _coro(nullptr)
     , _coro_id("")
     , _err(SRS_SUCCESS)
@@ -16,14 +16,17 @@ SrsCoroutine::~SrsCoroutine()
 {
     if (_err != SRS_SUCCESS)
         srs_error_free(_err)
+
+    // _coro is handled by scheduler, can't delete
 }
 
 srs_error_t SrsCoroutine::start(std::function<void> func, bool joinable, size_t stack_size)
 {
     _coro = _scheduler->spawn(std::move(func), joinable, stack_size);
     if (!_coro) {
+        _coro_id = -1;
         LOG_ERROR_KERNEL("st coroutine is nullptr, proto:%s", _name.c_str());
-        return _err = srs_error_new(SrsError::NULLPTR, -1, "St Coroutine is nullptr");
+        return _err = srs_error_new(SrsError::NULLPTR, _coro_id, "St Coroutine is nullptr");
     }
 
     _coro_id = generate_id();
@@ -38,13 +41,24 @@ srs_error_t SrsCoroutine::pull()
     return _err;
 }
 
-void SrsCoroutine::stop()
+void SrsCoroutine::stop(const std::string& reason)
 {
     if (_err == SRS_SUCCESS) {
-        _err = srs_error_new(SrsError::Stop, _coro_id, "external stop the coro");
+        _err = srs_error_new(SrsError::Stop, _coro_id, "external stop the coro, reason:%s", reason.c_str());
     } else {
-        LOG_WARN_KERNEL("external wants to stop the coro but err is not nullptr, last error:%s, proto:%s", 
+        LOG_WARN_KERNEL("external wants to stop the coro but err is not nullptr, reason:%s, last error:%s, name:%s",
+            reason.c_str(), 
             SrsError::desc_all(_err).c_str(),
             _name.c_str());
     }
+}
+
+bool SrsCoroutine::alive()
+{
+    return !_coro == nullptr;
+}
+
+std::string SrsCoroutine::get_id()
+{
+    return _coro_id;
 }

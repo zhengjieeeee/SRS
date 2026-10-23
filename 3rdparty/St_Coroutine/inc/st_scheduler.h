@@ -8,11 +8,12 @@
 #include <sys/epoll.h>
 
 #include "st_utils.h"
+#include "st_coroutine.h"
+#include "st_sync.h"
+#include "st_io.h"
 
 namespace St_Coroutine 
 {
-class Coroutine;
-
 class Scheduler 
 {
 public:

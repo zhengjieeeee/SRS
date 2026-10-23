@@ -1,8 +1,12 @@
 #pragma once
 
 #include <string>
+#include <memory>
+#include <vector>
+#include <unordered_map>
 
 #include "srs_kernel_error.h"
+#include "srs_kernel_st.h"
 
 class ISrsResource
 {
@@ -21,9 +25,9 @@ public:
     ISrsDisposingHandler() = default;
     virtual ~ISrsDisposingHandler();
 
-    virtual void on_before_dispose(ISrsResource* resource);
+    virtual void on_before_dispose(ISrsResource* resource) = 0;
 
-    virtual void on_disposing(ISrsResource* resource);
+    virtual void on_disposing(ISrsResource* resource) = 0;
 };
 
 class ISrsResourceManager
@@ -57,12 +61,18 @@ public:
     virtual void unsubscribe(ISrsDisposingHandler* handler) = 0;
 };
 
-class SrsResourceManager : public ISrsResourceManager
+class SrsResourceManager : public ISrsCoroutineHandler, public ISrsResourceManager
 {
 public:
     SrsResourceManager() = default;
     ~SrsResourceManager() = default;
 
+    // ISrsCoroutineHandler
+    void loop() override;
+
+    void stop() override;
+
+    // ISrsResourceManager
     srs_error_t start() override;
 
     bool empty() override;
@@ -86,5 +96,21 @@ public:
     void subscribe(ISrsDisposingHandler* handler) override;
 
     void unsubscribe(ISrsDisposingHandler* handler) override;
+
+private:
+    void do_remove(ISrsResource* conn);
+    void clear();
+    void dispose(ISrsResource* conn);
+
+private:
+    std::unique_ptr<SrsCoroutine>                       _coro;
+    St_Coroutine::Cond                                  _cond;
+    std::vector<ISrsDisposingHandler*>                  _handlers;
+    std::vector<ISrsDisposingHandler*>                  _unsubs;
+    bool                                                _removing;
+    std::vector<ISrsResource*>                          _zombies;
+    std::vector<ISrsResource*>                          _conns;
+    std::unordered_map<std::string, ISrsResource*>      _conn_id;
+    std::unordered_map<std::string, ISrsResource*>      _conn_name;
 };
 

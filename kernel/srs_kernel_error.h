@@ -7,22 +7,23 @@ enum SrsErrorCode
     // common
     NULLPTR,
     STOP,
-    
-    // net
+
+    // Coroutine
+    COROUTINE_START_FAILED,
 };
 
 class SrsError
 {
 public:
-    static SrsError* create(int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...);
-    static SrsError* wrap(SrsError* err, int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...);
+    static SrsError* create(int code, const std::string& coro_id, const char* file, const char* func, int line, const char* fmt, ...);
+    static SrsError* wrap(SrsError* err, int code, const std::string&, const char* file, const char* func, int line, const char* fmt, ...);
     static int error_code(SrsError* err);
     static std::string desc(SrsError* err);
     static std::string desc_all(SrsError* err);
     static SrsError* copy(SrsError* err);
     
     int _code = -1;
-    int _coro_id = -1;
+    std::string _coro_id = "";
     SrsError* _wrapped = nullptr;
     std::string _msg = "";
     const char* _file = nullptr;

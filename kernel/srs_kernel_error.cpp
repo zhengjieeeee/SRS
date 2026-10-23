@@ -21,7 +21,7 @@ void SrsError::build_msg(std::string&msg, const char* fmt, va_list ap)
 void SrsError::format(SrsError* err, std::string&format)
 {
     // format: [coro_id][file:line][func][errno=code][msg] \n
-    std::string cur = "[" + std::to_string(err->_coro_id) + "]" + 
+    std::string cur = "[" + err->_coro_id + "]" + 
                       "[" + std::string(err->_file) + ":" + std::to_string(err->_line) + "]" + 
                       "[" + std::string(err->_func) + "]" +
                       "[" + "errno=" + std::to_string(err->_code) + "]" +
@@ -29,7 +29,7 @@ void SrsError::format(SrsError* err, std::string&format)
     format.append(cur);
 }
 
-SrsError* SrsError::create(int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...)
+SrsError* SrsError::create(int code, const std::string& coro_id, const char* file, const char* func, int line, const char* fmt, ...)
 {
     SrsError* err = new SrsError();
 
@@ -48,7 +48,7 @@ SrsError* SrsError::create(int code, int coro_id, const char* file, const char* 
     return err;
 }
 
-SrsError* SrsError::wrap(SrsError* err, int code, int coro_id, const char* file, const char* func, int line, const char* fmt, ...)
+SrsError* SrsError::wrap(SrsError* err, int code, const std::string& coro_id, const char* file, const char* func, int line, const char* fmt, ...)
 {
     SrsError* wrapper = new SrsError();
 
