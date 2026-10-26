@@ -1,0 +1,87 @@
+#pragma once
+
+#include <memory>
+
+#include "kernel/srs_kernel_error.h"
+#include "kernel/srs_kernel_st.h"
+
+class ISrsListener
+{
+public:
+    ISrsListener() = default;
+    virtual ~ISrsListener() = default;
+
+    virtual srs_error_t listen() = 0;
+};
+
+class ISrsIpListener : public ISrsListener
+{
+public:
+    ISrsIpListener() = default;
+    virtual ~ISrsIpListener() = default;
+
+    virtual void set_endpoint(const std::string& ip, int port) = 0;
+    virtual void close() = 0;
+};
+
+class ISrsTcpHandler
+{
+public:
+    virtual srs_error_t on_tcp_client(ISrsListener* listener, int fd) = 0;
+};
+
+class ISrsUdpHandler
+{
+public:
+    virtual srs_error_t on_udp_packet() = 0;
+};
+
+class SrsTcpListener : public ISrsIpListener, public ISrsCoroutineHandler
+{
+public:
+    SrsTcpListener(std::shared_ptr<ISrsTcpHandler> handler);
+
+    // ISrsIpListener
+    srs_error_t listen() override;
+
+    void set_endpoint(const std::string& ip, int port) override;
+
+    void close() override;
+
+    // ISrsCoroutineHandler
+    void loop() override;
+
+    void stop() override;
+
+private:
+    int _listen_fd = -1;
+    std::string _ip = "";
+    int _port = -1;
+
+    std::unique_ptr<SrsCoroutine> _coro;
+};
+
+class SrsUdpListener : public ISrsIpListener, public ISrsCoroutineHandler
+{
+public:
+    SrsUdpListener(std::shared_ptr<ISrsUdpHandler> handler);
+
+    // ISrsIpListener
+    srs_error_t listen() override;
+
+    void set_endpoint(const std::string& ip, int port) override;
+
+    void close() override;
+
+    // ISrsCoroutineHandler
+    void loop() override;
+
+    void stop() override;
+
+private:
+    int _listen_fd = -1;
+    std::string _ip = "";
+    int _port = -1;
+
+    std::unique_ptr<SrsCoroutine> _coro;
+};
