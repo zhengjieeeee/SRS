@@ -22,7 +22,7 @@ public:
 class SrsCoroutine
 {
 public:
-    SrsCoroutine(const char* name);
+    SrsCoroutine(const std::string& name);
     ~SrsCoroutine();
 
     srs_error_t start(std::function<void> func, bool joinable = true, size_t stack_size = 64 * 1024);

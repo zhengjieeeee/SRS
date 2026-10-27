@@ -2,7 +2,7 @@
 #include "srs_kernel_log.h"
 #include "srs_core_ulit.h"
 
-SrsCoroutine::SrsCoroutine(const char* name)
+SrsCoroutine::SrsCoroutine(const std::string& name)
     : _name(name)
     , _func(nullptr)
     , _scheduler(St_Coroutine::Scheduler::get())
@@ -25,13 +25,13 @@ srs_error_t SrsCoroutine::start(std::function<void> func, bool joinable, size_t 
     _coro = _scheduler->spawn(std::move(func), joinable, stack_size);
     if (!_coro) {
         _coro_id = -1;
-        LOG_ERROR_KERNEL("st coroutine is nullptr, proto:%s", _name.c_str());
+        LOG_ERROR_KERNEL("st coroutine is nullptr, name:%s", _name.c_str());
         return _err = srs_error_new(SrsError::NULLPTR, _coro_id, "St Coroutine is nullptr");
     }
 
     _coro_id = generate_id();
 
-    LOG_TRACE_KERNEL("coroutine is running, id:%s, proto:%s", _coro_id.c_str(), _name.c_str());
+    LOG_TRACE_KERNEL("coroutine is running, id:%s, name:%s", _coro_id.c_str(), _name.c_str());
 
     return SRS_SUCCESS;
 }

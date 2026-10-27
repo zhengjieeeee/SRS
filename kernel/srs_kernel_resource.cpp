@@ -12,7 +12,7 @@ void SrsResourceManager::loop()
 
         srs_error_t err = _coro->pull();
         if (err != SRS_SUCCESS) {
-            LOG_TRACE_KERNEL("SrsResourceManager stop the loop:%s", SrsError::desc_all(err).c_str());
+            LOG_TRACE_KERNEL("SrsResourceManager loop stop, desc:%s", SrsError::desc_all(err).c_str());
             srs_error_free(err);
             break;
         }
@@ -29,6 +29,9 @@ void SrsResourceManager::loop()
 
 void SrsResourceManager::stop()
 {
+    if (!_coro) 
+        return;
+
     _coro->stop();
 
     _cond.signal();
@@ -38,6 +41,11 @@ void SrsResourceManager::stop()
 srs_error_t SrsResourceManager::start()
 {
     srs_error_t err = SRS_SUCCESS;
+
+    if (_coro) {
+        return srs_error_new(COROUTINE_START_FAILED, _coro->get_id(), 
+                             "SrsResourceManager coro is not nullptr");
+    }
 
     _coro = std::make_unique<SrsCoroutine>("SrsResourceManager");
     err = _coro->start(std::bind(&SrsResourceManager::loop(), this));

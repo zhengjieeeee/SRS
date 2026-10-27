@@ -39,7 +39,7 @@ public:
 class SrsTcpListener : public ISrsIpListener, public ISrsCoroutineHandler
 {
 public:
-    SrsTcpListener(std::shared_ptr<ISrsTcpHandler> handler);
+    SrsTcpListener(const std::string& name, std::shared_ptr<ISrsTcpHandler> handler);
 
     // ISrsIpListener
     srs_error_t listen() override;
@@ -54,17 +54,19 @@ public:
     void stop() override;
 
 private:
-    int _listen_fd = -1;
-    std::string _ip = "";
-    int _port = -1;
+    int _listen_fd;
+    std::string _ip;
+    int _port; 
+    std::string _name;
 
+    std::shared_ptr<ISrsTcpHandler> _handler;
     std::unique_ptr<SrsCoroutine> _coro;
 };
 
 class SrsUdpListener : public ISrsIpListener, public ISrsCoroutineHandler
 {
 public:
-    SrsUdpListener(std::shared_ptr<ISrsUdpHandler> handler);
+    SrsUdpListener(const std::string& name, std::shared_ptr<ISrsUdpHandler> handler);
 
     // ISrsIpListener
     srs_error_t listen() override;
@@ -79,9 +81,11 @@ public:
     void stop() override;
 
 private:
-    int _listen_fd = -1;
-    std::string _ip = "";
-    int _port = -1;
+    int _listen_fd;
+    std::string _ip;
+    int _port;
+    std::string _name;
 
+    std::shared_ptr<ISrsUdpHandler> handler;
     std::unique_ptr<SrsCoroutine> _coro;
 };

@@ -5,11 +5,14 @@
 enum SrsErrorCode
 {
     // common
-    NULLPTR,
+    NULLPTR = 0,
     STOP,
 
     // Coroutine
-    COROUTINE_START_FAILED,
+    COROUTINE_START_FAILED = 100,
+
+    // net
+    NET_INIT_FAILED = 200,
 };
 
 class SrsError
