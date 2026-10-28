@@ -7,6 +7,7 @@ enum SrsErrorCode
     // common
     NULLPTR = 0,
     STOP,
+    PARSE_ERROR,
 
     // Coroutine
     COROUTINE_START_FAILED = 100,

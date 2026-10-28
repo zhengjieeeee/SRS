@@ -1,9 +1,11 @@
 #pragma once
 
 #include <memory>
+#include <sys/socket.h>
 
 #include "kernel/srs_kernel_error.h"
 #include "kernel/srs_kernel_st.h"
+#include "kernel/srs_kernel_buffer.h"
 
 class ISrsListener
 {
@@ -33,7 +35,7 @@ public:
 class ISrsUdpHandler
 {
 public:
-    virtual srs_error_t on_udp_packet() = 0;
+    virtual srs_error_t on_udp_packet(const sockaddr* from, int fromlen, const char* buf, size_t size) = 0;
 };
 
 class SrsTcpListener : public ISrsIpListener, public ISrsCoroutineHandler
@@ -86,6 +88,7 @@ private:
     int _port;
     std::string _name;
 
-    std::shared_ptr<ISrsUdpHandler> handler;
+    std::shared_ptr<ISrsUdpHandler> _handler;
     std::unique_ptr<SrsCoroutine> _coro;
+    SrsBuffer _buf;
 };

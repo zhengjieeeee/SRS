@@ -79,10 +79,9 @@ void SrsBuffer::move(SrsBuffer&& other)
     other._write_pos = 0;
 }
 
-
-char* SrsBuffer::begin_read()
+const char* SrsBuffer::begin_read() const
 {
-    if (_read_pos == _write_pos) 
+    if (_read_pos == _write_pos)
         return nullptr;
 
     return _data + _read_pos;
@@ -118,17 +117,17 @@ void SrsBuffer::written_bytes(size_t size)
     _write_pos += size;
 }
 
-size_t SrsBuffer::readable_bytes()
+size_t SrsBuffer::readable_bytes() const
 {
     return _write_pos - _read_pos;
 }
 
-size_t SrsBuffer::writeable_bytes()
+size_t SrsBuffer::writeable_bytes() const
 {
     return _capacity - _write_pos;
 }
 
-size_t SrsBuffer::capacity()
+size_t SrsBuffer::capacity() const
 {
     return _capacity;
 }
@@ -150,7 +149,7 @@ void SrsBuffer::resize(size_t size)
     _capacity = size;
 }
 
-bool SrsBuffer::require(size_t size)
+bool SrsBuffer::require(size_t size) const
 {
     if (size > writeable_bytes())
         return false;
@@ -260,7 +259,12 @@ char* SrsMemoryBlock::data()
     return _data;
 }
 
-size_t SrsMemoryBlock::size()
+const char* SrsMemoryBlock::data() const
+{
+    return _data;
+}
+
+size_t SrsMemoryBlock::size() const
 {
     return _size;
 }

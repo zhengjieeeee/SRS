@@ -5,6 +5,7 @@
 #include <string>
 
 #include "3rdparty/St_Coroutine/inc/st_scheduler.h"
+#include "3rdparty/St_Coroutine/inc/st_sync.h"
 #include "srs_kernel_error.h"
 #include "srs_core_memory.h"
 
@@ -25,7 +26,7 @@ public:
     SrsCoroutine(const std::string& name);
     ~SrsCoroutine();
 
-    srs_error_t start(std::function<void> func, bool joinable = true, size_t stack_size = 64 * 1024);
+    srs_error_t start(std::function<void()> func, bool joinable = true, size_t stack_size = 64 * 1024);
 
     srs_error_t pull();
 
@@ -37,8 +38,8 @@ public:
 
 private:
     std::string                  _name;
-    std::function<void>          _func;
-    std::shared_ptr<scheduler>   _scheduler;
+    std::function<void()>        _func;
+    St_Coroutine::Scheduler*     _scheduler;
     St_Coroutine::Coroutine*     _coro;
     std::string                  _coro_id;
     srs_error_t                  _err;

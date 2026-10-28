@@ -3,6 +3,17 @@
 #include "srs_kernel_resource.h"
 #include "srs_kernel_log.h"
 
+ISrsResource::~ISrsResource() = default;
+
+ISrsDisposingHandler::~ISrsDisposingHandler() = default;
+
+ISrsResourceManager::~ISrsResourceManager() = default;
+
+srs_error_t ISrsResourceManager::start()
+{
+    return SRS_SUCCESS;
+}
+
 // ISrsCoroutineHandler
 void SrsResourceManager::loop()
 {
@@ -32,7 +43,7 @@ void SrsResourceManager::stop()
     if (!_coro) 
         return;
 
-    _coro->stop();
+    _coro->stop("SrsResourceManager stop");
 
     _cond.signal();
 } 
@@ -48,9 +59,9 @@ srs_error_t SrsResourceManager::start()
     }
 
     _coro = std::make_unique<SrsCoroutine>("SrsResourceManager");
-    err = _coro->start(std::bind(&SrsResourceManager::loop(), this));
+    err = _coro->start(std::bind(&SrsResourceManager::loop, this));
     if (err != SRS_SUCCESS) {
-        return SrsError::wrap(err, COROUTINE_START_FAILED, _coro->get_id(), "SrsResourceManager start the coro failed");
+        return srs_error_wrap(err, COROUTINE_START_FAILED, _coro->get_id(), "SrsResourceManager start the coro failed");
     }
 
     return err;

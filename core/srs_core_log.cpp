@@ -4,6 +4,8 @@
 #include "srs_core_log.h"
 #include "srs_core_ulit.h"
 
+SrsUniquePtr<SrsLog> _global_logger(new SrsLog());
+
 const char* LogLevelToString(SrsLogLevel level)
 {
     static const char* names[] = {"TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"};

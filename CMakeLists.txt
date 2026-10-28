@@ -25,9 +25,34 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/kernel
     ${CMAKE_SOURCE_DIR}/protocol
     ${CMAKE_SOURCE_DIR}/server
-    ${CMAKE_SOURCE_DIR}/3rdpart
+    ${CMAKE_SOURCE_DIR}
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${CMAKE_SOURCE_DIR}/3rdparty/St_Coroutine/lib/libcoroutine.so
+)
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wshadow
+    -Wconversion
+    -Wsign-conversion
+    -Wold-style-cast
+    -Wcast-qual
+    -Wdouble-promotion
+    -Woverloaded-virtual
+    -Wnull-dereference
+    -Wformat=2
+    -Wundef
+    -Wredundant-decls
+    -Wduplicated-cond
+    -Wlogical-op
+    -Wuseless-cast
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_DIRECTORY}
+    BUILD_RPATH ${CMAKE_SOURCE_DIR}/3rdparty/St_Coroutine/lib
 )

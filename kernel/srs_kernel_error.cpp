@@ -14,8 +14,8 @@ void SrsError::build_msg(std::string&msg, const char* fmt, va_list ap)
 
     if (need_len <= 0) return;
 
-    msg.resize(need_len);
-    vsnprintf(msg.data(), need_len + 1, fmt, ap);
+    msg.resize(static_cast<size_t>(need_len));
+    vsnprintf(msg.data(), static_cast<size_t>(need_len + 1), fmt, ap);
 }
 
 void SrsError::format(SrsError* err, std::string&format)

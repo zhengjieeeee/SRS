@@ -13,27 +13,27 @@ public:
     SrsBuffer& operator=(const SrsBuffer& other);
     SrsBuffer& operator=(SrsBuffer&& other);
 
-    char* begin_read();
+    const char* begin_read() const;
 
     char* begin_write();
 
     void retrieve(size_t size);
-    
+
     void retrieve_all();
 
     void written_bytes(size_t size);
 
-    size_t readable_bytes();
+    size_t readable_bytes() const;
 
-    size_t writeable_bytes();
+    size_t writeable_bytes() const;
 
-    size_t capacity();
+    size_t capacity() const;
 
     void clear();
 
     void resize(size_t size);
 
-    bool require(size_t size);
+    bool require(size_t size) const;
     
     void compact();
 
@@ -65,8 +65,9 @@ public:
     SrsMemoryBlock& operator=(SrsMemoryBlock&& other);
 
     char* data();
+    const char* data() const;
 
-    size_t size();
+    size_t size() const;
 
 private:
     void copy(const SrsMemoryBlock& other);
