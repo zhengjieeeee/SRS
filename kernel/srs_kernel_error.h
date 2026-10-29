@@ -7,13 +7,17 @@ enum SrsErrorCode
     // common
     NULLPTR = 0,
     STOP,
-    PARSE_ERROR,
+    PARSE_FAILED,
 
     // Coroutine
     COROUTINE_START_FAILED = 100,
 
     // net
     NET_INIT_FAILED = 200,
+    NET_READ_FAILED,
+    NET_WRITE_FAILED,
+    NET_TIMEOUT,
+    NET_CLOSED,
 };
 
 class SrsError
