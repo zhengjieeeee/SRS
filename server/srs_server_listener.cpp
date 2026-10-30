@@ -57,12 +57,12 @@ void SrsTcpListener::loop()
     LOG_TRACE_SERVER("SrsTcpListener exit, name:%s", _name.c_str());
 }
 
-void SrsTcpListener::stop()
+void SrsTcpListener::stop(const std::string& reason)
 {
     if (!_coro)
         return;
 
-    _coro->stop("SrsTcpListener stop");
+    _coro->stop(reason);
 }
 
 srs_error_t SrsTcpListener::listen()
@@ -109,7 +109,7 @@ srs_error_t SrsTcpListener::listen()
     sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
-    addr.sin_port = htons((uint16_t)_port);
+    addr.sin_port = htons(_port);
     if (_ip.empty()) {
         addr.sin_addr.s_addr = htonl(INADDR_ANY);
     } else if (inet_pton(AF_INET, _ip.c_str(), &addr.sin_addr) != 1) {
@@ -136,8 +136,6 @@ srs_error_t SrsTcpListener::listen()
         return err;
     }
 
-    LOG_TRACE_SERVER("SrsTcpListener listen ok, name:%s, endpoint:%s:%d", _name.c_str(), _ip.c_str(), _port);
-
     _coro = std::make_unique<SrsCoroutine>(_name);
     err = _coro->start(std::bind(&SrsTcpListener::loop, this));
     if (err != SRS_SUCCESS) {
@@ -145,6 +143,8 @@ srs_error_t SrsTcpListener::listen()
                               "SrsTcpListener start the coro failed, name%s",
                                _name.c_str());
     }
+
+    LOG_TRACE_SERVER("SrsTcpListener listen success, name:%s, endpoint:%s:%d", _name.c_str(), _ip.c_str(), _port);
 
     return err;
 }
@@ -157,7 +157,7 @@ void SrsTcpListener::set_endpoint(const std::string& ip, int port)
 
 void SrsTcpListener::close()
 {
-    stop();
+    stop("SrsTcpListener close");
 
     if (_listen_fd != -1) {
         ::close(_listen_fd);
@@ -222,12 +222,12 @@ void SrsUdpListener::loop()
     LOG_TRACE_SERVER("SrsUdpListener exit, name:%s", _name.c_str());
 }
 
-void SrsUdpListener::stop()
+void SrsUdpListener::stop(const std::string& reason)
 {
     if (!_coro)
         return;
 
-    _coro->stop("SrsUdpListener stop");
+    _coro->stop(reason);
 }
 
 srs_error_t SrsUdpListener::listen()
@@ -313,7 +313,7 @@ void SrsUdpListener::set_endpoint(const std::string& ip, int port)
 
 void SrsUdpListener::close()
 {
-    stop();
+    stop("SrsUdpListener close");
 
     if (_listen_fd != -1) {
         ::close(_listen_fd);

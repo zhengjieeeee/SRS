@@ -28,7 +28,7 @@ srs_error_t SrsCoroutine::start(std::function<void()> func, bool joinable, size_
     if (!_coro) {
         _coro_id = "";
         LOG_ERROR_KERNEL("st coroutine is nullptr, name:%s", _name.c_str());
-        return _err = srs_error_new(NULLPTR, _coro_id, "St Coroutine is nullptr");
+        return _err = srs_error_new(NULL_PTR, _coro_id, "St Coroutine is nullptr");
     }
 
     _coro_id = generate_id();

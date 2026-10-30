@@ -70,7 +70,7 @@ public:
     // ISrsCoroutineHandler
     void loop() override;
 
-    void stop() override;
+    void stop(const std::string& reason) override;
 
     // ISrsResourceManager
     srs_error_t start() override;

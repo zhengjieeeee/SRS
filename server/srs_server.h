@@ -7,7 +7,7 @@
 #include "srs_kernel_resource.h"
 #include "srs_server_listener.h"
 
-class SrsServer : public ISrsTcpHandler, public ISrsUdpHandler, public ISrsCoroutineHandler
+class SrsServer : public ISrsTcpHandler, public ISrsUdpHandler, public ISrsCoroutineHandler, public std::enable_shared_from_this<SrsServer>
 {
 public:
     SrsServer();
@@ -17,7 +17,7 @@ public:
 
     srs_error_t run();
 
-    void stop() override;
+    void stop(const std::string& reason) override;
 
 private:
     void loop() override;
@@ -33,8 +33,15 @@ private:
     srs_error_t on_udp_packet(const sockaddr* from, int fromlen, const char* buf, size_t size) override;
 
 private:
-    std::unique_ptr<SrsConfigManager>               _config_manager;
-    std::unique_ptr<SrsResourceManager>             _resource_manager;
-    std::vector<std::shared_ptr<ISrsIpListener>>    _listeners;
-    bool                                            _quit;
+    void init_listeners();
+
+    ISrsIpListener* str_to_listener(const std::string& name);
+
+private:
+    std::unique_ptr<SrsCoroutine>           _coro;
+    std::unique_ptr<SrsConfigManager>       _config_manager;
+    std::unique_ptr<SrsResourceManager>     _resource_manager;
+    std::vector<ISrsIpListener*>            _listeners;
+    bool                                    _quit;
+    bool                                    _init;
 };

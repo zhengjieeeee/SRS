@@ -17,7 +17,7 @@ public:
 
     virtual void loop() = 0;
 
-    virtual void stop() = 0;
+    virtual void stop(const std::string& reason) = 0;
 };
 
 class SrsCoroutine

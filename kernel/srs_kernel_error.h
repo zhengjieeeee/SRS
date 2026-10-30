@@ -5,9 +5,13 @@
 enum SrsErrorCode
 {
     // common
-    NULLPTR = 0,
+    NULL_PTR = 0,
+    VALID_PTR,
     STOP,
+    EMPTY,
+    NOT_INIT,
     PARSE_FAILED,
+    STATE_ERROR,
 
     // Coroutine
     COROUTINE_START_FAILED = 100,

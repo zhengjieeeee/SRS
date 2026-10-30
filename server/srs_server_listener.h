@@ -53,12 +53,12 @@ public:
     // ISrsCoroutineHandler
     void loop() override;
 
-    void stop() override;
+    void stop(const std::string& reason) override;
 
 private:
     int _listen_fd;
     std::string _ip;
-    int _port; 
+    uint16_t _port; 
     std::string _name;
 
     std::shared_ptr<ISrsTcpHandler> _handler;
@@ -80,7 +80,7 @@ public:
     // ISrsCoroutineHandler
     void loop() override;
 
-    void stop() override;
+    void stop(const std::string& reason) override;
 
 private:
     int _listen_fd;

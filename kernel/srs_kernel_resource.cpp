@@ -38,12 +38,12 @@ void SrsResourceManager::loop()
     LOG_TRACE_KERNEL("SrsResourceManager exit");    
 } 
 
-void SrsResourceManager::stop()
+void SrsResourceManager::stop(const std::string& reason)
 {
     if (!_coro) 
         return;
 
-    _coro->stop("SrsResourceManager stop");
+    _coro->stop(reason);
 
     _cond.signal();
 } 

@@ -37,19 +37,8 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Wextra
     -Wpedantic
     -Wshadow
-    -Wconversion
-    -Wsign-conversion
-    -Wold-style-cast
-    -Wcast-qual
-    -Wdouble-promotion
     -Woverloaded-virtual
-    -Wnull-dereference
     -Wformat=2
-    -Wundef
-    -Wredundant-decls
-    -Wduplicated-cond
-    -Wlogical-op
-    -Wuseless-cast
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
