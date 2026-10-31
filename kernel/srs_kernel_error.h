@@ -24,6 +24,14 @@ enum SrsErrorCode
     NET_WRITE_FAILED,
     NET_TIMEOUT,
     NET_CLOSED,
+
+    // io
+    READ_FAILED,
+    READ_FULLY_FAILED,
+    WRITE_FAILED,
+
+    // rtmp
+    RTMP_VERSION_ERROR,
 };
 
 class SrsError

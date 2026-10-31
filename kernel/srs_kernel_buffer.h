@@ -1,11 +1,14 @@
 #pragma once
 
 #include <vector>
+#include <stdint.h>
 
 class SrsBuffer
 {
 public:
     SrsBuffer(size_t size);
+    SrsBuffer(char* data, size_t size);
+
     ~SrsBuffer();
 
     SrsBuffer(const SrsBuffer& other);
@@ -41,6 +44,10 @@ public:
 
     bool append(const std::vector<char>& data);
 
+    bool write_1bytes(char data);
+
+    bool write_4bytes(int32_t dta);
+
 private:
     void copy(const SrsBuffer& other);
 
@@ -48,6 +55,7 @@ private:
 
 private:
     char* _data;
+    bool _owner;
     size_t _capacity;
     size_t _read_pos;
     size_t _write_pos;   

@@ -8,11 +8,22 @@ SrsBuffer::SrsBuffer(size_t size)
     _capacity = size;
     _read_pos = 0;
     _write_pos = 0;
+    _owner = true
+}
+
+SrsBuffer::SrsBuffer(char* data, size_t size)
+{
+    _data = data;
+    _capacity = size;
+    _read_pos = 0;
+    _write_pos = 0;
+    _owner = false
 }
 
 SrsBuffer::~SrsBuffer()
 {
-    delete[] _data;
+    if (_owner)
+        delete[] _data;
 }
 
 SrsBuffer::SrsBuffer(const SrsBuffer& other)
@@ -184,6 +195,31 @@ bool SrsBuffer::append(const char* data, size_t size)
 bool SrsBuffer::append(const std::vector<char>& data)
 {
     return append(data.data(), data.size());
+}
+
+bool SrsBuffer::write_1bytes(char data)
+{
+    if (writeable_bytes() < 1) 
+        return false;
+
+    _data[_write_pos] = data;
+    ++_write_pos;
+
+    return true;
+}
+
+bool SrsBuffer::write_4bytes(int32_t data)
+{
+    if (writeable_bytes() < 4) 
+        return false;
+
+    char* p = (char*)&data;
+    _data[_write_pos++] = p[3];
+    _data[_write_pos++] = p[2];
+    _data[_write_pos++] = p[1];
+    _data[_write_pos++] = p[0];
+
+    return true;
 }
 
 SrsMemoryBlock::SrsMemoryBlock(char* data, size_t size)

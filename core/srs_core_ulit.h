@@ -43,3 +43,10 @@ inline std::string generate_id(size_t len = 8)
     }
     return id;
 }
+
+inline void generate_random_bytes(char* bytes, size_t size)
+{
+    for (size_t i = 0; i < size; ++i) {
+        bytes[i] = static_cast<char>(rand() % 256);
+    }
+}
