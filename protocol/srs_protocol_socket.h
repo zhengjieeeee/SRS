@@ -7,7 +7,7 @@
 class SrsSocket : public ISrsProtocolReadWriter
 {
 public:
-    SrsSocket(int fd, const std::string& coro_id);
+    SrsSocket(int fd);
     ~SrsSocket();
 
     // ISrsReader
@@ -32,7 +32,6 @@ public:
 
 private:
     int _fd;
-    std::string _coro_id;
     int64_t _recv_timeout;
     int64_t _send_timeout;
     int64_t _recv_bytes;

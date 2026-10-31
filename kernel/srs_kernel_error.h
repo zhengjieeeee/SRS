@@ -12,7 +12,9 @@ enum SrsErrorCode
     NOT_INIT,
     PARSE_FAILED,
     STATE_ERROR,
-
+    EXISTS,
+    START_FAILED,
+    
     // Coroutine
     COROUTINE_START_FAILED = 100,
 

@@ -165,6 +165,10 @@ void SrsTcpListener::close()
     }
 }
 
+std::string SrsTcpListener::name()
+{
+    return _name;
+}
 
 static const size_t SRS_UDP_RECV_BUFFER_SIZE = 2048;
 
@@ -319,4 +323,9 @@ void SrsUdpListener::close()
         ::close(_listen_fd);
         _listen_fd = -1;
     }
+}
+
+std::string SrsUdpListener::name()
+{
+    return _name;
 }

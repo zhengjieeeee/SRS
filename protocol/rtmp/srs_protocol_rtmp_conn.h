@@ -1,0 +1,33 @@
+#pragma once
+
+#include <memory>
+
+#include "srs_kernel_resource.h"
+#include "srs_kernel_st.h"
+#include "srs_protocol_socket.h"
+# include "srs_protocol_rtmp_stack.h"
+
+class SrsRtmpConn : public ISrsCoroutineHandler, public ISrsResource
+{
+public:
+    SrsRtmpConn(ISrsProtocolReadWriter* io);
+    ~SrsRtmpConn();
+
+    srs_error_t start();
+
+    // ISrsCoroutineHandler
+    void stop(const std::string& reason) override;
+
+    // ISrsResource
+    const std::string& get_id() override;
+
+    const std::string& desc() override;
+    
+private:
+    // ISrsCoroutineHandler
+    void loop() override;
+    
+private:
+    std::unique_ptr<SrsCoroutine> _coro;
+    std::unique_ptr<SrsRtmpServer> _rtmp;
+};

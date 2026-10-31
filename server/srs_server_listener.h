@@ -14,6 +14,7 @@ public:
     virtual ~ISrsListener() = default;
 
     virtual srs_error_t listen() = 0;
+    virtual std::string name() = 0;
 };
 
 class ISrsIpListener : public ISrsListener
@@ -50,6 +51,8 @@ public:
 
     void close() override;
 
+    std::string name();
+
     // ISrsCoroutineHandler
     void loop() override;
 
@@ -76,6 +79,8 @@ public:
     void set_endpoint(const std::string& ip, int port) override;
 
     void close() override;
+
+    std::string name();
 
     // ISrsCoroutineHandler
     void loop() override;

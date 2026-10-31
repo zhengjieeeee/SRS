@@ -1,5 +1,7 @@
 #include <unordered_map>
 
+#include "protocol/rtmp/srs_protocol_rtmp_conn.h"
+
 #include "srs_server.h"
 #include "srs_server_log.h"
 
@@ -159,8 +161,22 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
 {
     srs_error_t err = SRS_SUCCESS;
 
-    (void)listener;
-    (void)fd;
+    if (listener->name() == "rtmp")
+    {
+        ISrsProtocolReadWriter* io = new SrsSocket(fd);
+        SrsRtmpConn* conn = new SrsRtmpConn(io);
+        
+        bool exists = false;
+        _resource_manager->add(conn, &exists);
+        if (exists) {
+            return srs_error_new(EXISTS, _coro->get_id(), "SrsRtmpConn is exists, fd:%d", fd);
+        }
+
+        err = conn->start();
+        if (err != SRS_SUCCESS) {
+            return srs_error_wrap(err, START_FAILED, _coro->get_id(), "SrsRtmpConn start failed, fd:%d", fd);
+        }
+    }
 
     return err;
 }
