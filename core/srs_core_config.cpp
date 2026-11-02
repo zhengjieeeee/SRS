@@ -1,5 +1,7 @@
 #include "srs_core_config.h"
 
+std::shared_ptr<SrsConfigManager> _global_config_manager = std::make_shared<SrsConfigManager>();
+
 srs_error_t SrsConfigManager::load(const std::string& path)
 {
     srs_error_t err = SRS_SUCCESS;

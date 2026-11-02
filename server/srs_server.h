@@ -3,8 +3,6 @@
 #include <memory>
 #include <vector>
 
-#include "srs_core_config.h"
-#include "srs_kernel_resource.h"
 #include "srs_server_listener.h"
 
 class SrsServer : public ISrsTcpHandler, public ISrsUdpHandler, public ISrsCoroutineHandler, public std::enable_shared_from_this<SrsServer>
@@ -39,8 +37,6 @@ private:
 
 private:
     std::unique_ptr<SrsCoroutine>           _coro;
-    std::unique_ptr<SrsConfigManager>       _config_manager;
-    std::unique_ptr<SrsResourceManager>     _resource_manager;
     std::vector<ISrsIpListener*>            _listeners;
     bool                                    _quit;
     bool                                    _init;

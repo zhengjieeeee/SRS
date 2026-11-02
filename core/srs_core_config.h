@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 
 #include "3rdparty/tomlplusplus/include/toml++/toml.hpp"
 
@@ -27,3 +28,5 @@ private:
     std::string _path;
     toml::table _config;
 };
+
+extern std::shared_ptr<SrsConfigManager> _global_config_manager;

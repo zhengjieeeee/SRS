@@ -27,12 +27,14 @@ void SrsTcpListener::loop()
 {
     assert(_handler != nullptr);
 
-    LOG_TRACE_SERVER("SrsTcpListener is running, name:%s, coro id:%s", _name.c_str(), _coro->get_id().c_str());
+    LOG_TRACE_SERVER("SrsTcpListener loop start, name:%s, coro id:%s", _name.c_str(), _coro->get_id().c_str());
+
+    srs_error_t err = SRS_SUCCESS;
 
     while (true) {
-        srs_error_t err = _coro->pull();
+        err = _coro->pull();
         if (err != SRS_SUCCESS) {
-            LOG_TRACE_SERVER("SrsTcpListener loop stop, name:%s, desc:%s", _name.c_str(), SrsError::desc_all(err).c_str());
+            LOG_TRACE_SERVER("SrsTcpListener loop interrupt, name:%s, desc:%s", _name.c_str(), SrsError::desc_all(err).c_str());
             srs_error_free(err);
             break;
         }
@@ -54,7 +56,7 @@ void SrsTcpListener::loop()
         }
     }
     
-    LOG_TRACE_SERVER("SrsTcpListener exit, name:%s", _name.c_str());
+    LOG_TRACE_SERVER("SrsTcpListener loop stop, name:%s", _name.c_str());
 }
 
 void SrsTcpListener::stop(const std::string& reason)

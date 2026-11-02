@@ -3,11 +3,7 @@
 #include "srs_kernel_resource.h"
 #include "srs_kernel_log.h"
 
-ISrsResource::~ISrsResource() = default;
-
-ISrsDisposingHandler::~ISrsDisposingHandler() = default;
-
-ISrsResourceManager::~ISrsResourceManager() = default;
+std::shared_ptr<SrsResourceManager> _global_resource_manager = std::make_shared<SrsResourceManager>();
 
 srs_error_t ISrsResourceManager::start()
 {
@@ -17,13 +13,15 @@ srs_error_t ISrsResourceManager::start()
 // ISrsCoroutineHandler
 void SrsResourceManager::loop()
 {
+    LOG_TRACE_KERNEL("SrsResourceManager loop start, coro id:%s", _coro->get_id().c_str());
+
+    srs_error_t err = SRS_SUCCESS;
+
     while (true)
     {
-        LOG_TRACE_KERNEL("SrsResourceManager is running, coro id:%s", _coro->get_id().c_str());
-
-        srs_error_t err = _coro->pull();
+        err = _coro->pull();
         if (err != SRS_SUCCESS) {
-            LOG_TRACE_KERNEL("SrsResourceManager loop stop, desc:%s", SrsError::desc_all(err).c_str());
+            LOG_TRACE_KERNEL("SrsResourceManager loop interrupt, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
             srs_error_free(err);
             break;
         }
@@ -35,7 +33,7 @@ void SrsResourceManager::loop()
         _cond.wait();
     }
     
-    LOG_TRACE_KERNEL("SrsResourceManager exit");    
+    LOG_TRACE_KERNEL("SrsResourceManager loop stop, coro id:%s", _coro->get_id().c_str());    
 } 
 
 void SrsResourceManager::stop(const std::string& reason)

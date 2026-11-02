@@ -1,7 +1,8 @@
 #include <unordered_map>
 
 #include "protocol/rtmp/srs_protocol_rtmp_conn.h"
-
+#include "srs_core_config.h"
+#include "srs_kernel_resource.h"
 #include "srs_server.h"
 #include "srs_server_log.h"
 
@@ -27,7 +28,6 @@ void SrsServer::loop()
     {
         
     }
-    
 }
 
 ISrsIpListener* SrsServer::str_to_listener(const std::string& name)
@@ -43,7 +43,7 @@ ISrsIpListener* SrsServer::str_to_listener(const std::string& name)
 void SrsServer::init_listeners()
 {
     std::vector<std::string> talbes;
-    _config_manager->get_tables(talbes);
+    _global_config_manager->get_tables(talbes);
     if (talbes.empty())
         return; 
 
@@ -54,8 +54,8 @@ void SrsServer::init_listeners()
             continue;
         }
 
-        listener->set_endpoint(_config_manager->get(name + ".ip", "0,0,0,0"),
-                               _config_manager->get(name + ".port", -1));
+        listener->set_endpoint(_global_config_manager->get(name + ".ip", "0,0,0,0"),
+                               _global_config_manager->get(name + ".port", -1));
 
         _listeners.push_back(listener);
     }
@@ -69,17 +69,15 @@ srs_error_t SrsServer::init(const std::string& path)
         return srs_error_new(STATE_ERROR, "", "SrsServer is quit");
     }
 
-    if (_coro || _config_manager || _resource_manager) {
+    if (_coro) {
         return srs_error_new(VALID_PTR, "", "SrsServer is inited");
     }
 
     _coro = std::make_unique<SrsCoroutine>("SrsServer");
-    _config_manager = std::make_unique<SrsConfigManager>();
-    _resource_manager = std::make_unique<SrsResourceManager>();
 
-    err = _config_manager->load(path);
+    err = _global_config_manager->load(path);
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, PARSE_FAILED, "", "SrsServer resource manager init failed");
+        return srs_error_wrap(err, PARSE_FAILED, "", "SrsServer config manager load failed, path:%s", path.c_str());
     }
 
     init_listeners();
@@ -167,7 +165,7 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
         SrsRtmpConn* conn = new SrsRtmpConn(io);
         
         bool exists = false;
-        _resource_manager->add(conn, &exists);
+        _global_resource_manager->add(conn, &exists);
         if (exists) {
             return srs_error_new(EXISTS, _coro->get_id(), "SrsRtmpConn is exists, fd:%d", fd);
         }

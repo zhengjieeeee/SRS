@@ -4,7 +4,7 @@
 #include "srs_core_log.h"
 #include "srs_core_ulit.h"
 
-SrsUniquePtr<SrsLog> _global_logger(new SrsLog());
+std::shared_ptr<SrsLog> _global_logger = std::make_shared<SrsLog>();
 
 const char* LogLevelToString(SrsLogLevel level)
 {

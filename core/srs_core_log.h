@@ -62,7 +62,7 @@ private:
     std::unique_ptr<SrsConsoleLogWriter>    _console_logger;
 };
 
-extern SrsUniquePtr<SrsLog> _global_logger;
+extern std::shared_ptr<SrsLog> _global_logger;
 
 #define LOG_TRACE(module, fmt, ...) _global_logger->write(SrsLogLevel::TRACE, module, __FILE__, __LINE__, fmt, ##__VA_ARGS__)
 #define LOG_DEBUG(module, fmt, ...) _global_logger->write(SrsLogLevel::DEBUG, module, __FILE__, __LINE__,fmt, ##__VA_ARGS__)

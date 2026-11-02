@@ -12,7 +12,7 @@ class ISrsResource
 {
 public:
     ISrsResource() = default;
-    virtual ~ISrsResource();
+    virtual ~ISrsResource() = default;
 
     virtual const std::string& get_id() = 0;
 
@@ -23,7 +23,7 @@ class ISrsDisposingHandler
 {
 public:
     ISrsDisposingHandler() = default;
-    virtual ~ISrsDisposingHandler();
+    virtual ~ISrsDisposingHandler() = default;
 
     virtual void on_before_dispose(ISrsResource* resource) = 0;
 
@@ -34,7 +34,7 @@ class ISrsResourceManager
 {
 public:
     ISrsResourceManager() = default;
-    virtual ~ISrsResourceManager();
+    virtual ~ISrsResourceManager() = default;
 
     virtual srs_error_t start();
 
@@ -114,3 +114,4 @@ private:
     std::unordered_map<std::string, ISrsResource*>      _conn_name;
 };
 
+extern std::shared_ptr<SrsResourceManager> _global_resource_manager;
