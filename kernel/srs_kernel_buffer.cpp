@@ -5,19 +5,19 @@
 SrsBuffer::SrsBuffer(size_t size)
 {
     _data = new char[size];
+    _owner = true;
     _capacity = size;
     _read_pos = 0;
     _write_pos = 0;
-    _owner = true
 }
 
 SrsBuffer::SrsBuffer(char* data, size_t size)
 {
     _data = data;
+    _owner = false;
     _capacity = size;
     _read_pos = 0;
     _write_pos = 0;
-    _owner = false
 }
 
 SrsBuffer::~SrsBuffer()
@@ -29,6 +29,7 @@ SrsBuffer::~SrsBuffer()
 SrsBuffer::SrsBuffer(const SrsBuffer& other)
 {
     _data = nullptr;
+    _owner = true;
     _capacity = 0;
     _read_pos = 0;
     _write_pos = 0;
@@ -38,6 +39,7 @@ SrsBuffer::SrsBuffer(const SrsBuffer& other)
 SrsBuffer::SrsBuffer(SrsBuffer&& other)
 {
     _data = nullptr;
+    _owner = false;
     _capacity = 0;
     _read_pos = 0;
     _write_pos = 0;
@@ -64,9 +66,10 @@ SrsBuffer& SrsBuffer::operator=(SrsBuffer&& other)
 
 void SrsBuffer::copy(const SrsBuffer& other)
 {
-    if (_capacity < other._capacity) {
-        delete[] _data;
+    if (!_owner || _capacity < other._capacity) {
+        if (_owner) delete[] _data;
         _data = new char[other._capacity];
+        _owner = true;
     }
 
     memcpy(_data, other._data, other._capacity);
@@ -77,14 +80,16 @@ void SrsBuffer::copy(const SrsBuffer& other)
 
 void SrsBuffer::move(SrsBuffer&& other)
 {
-    delete[] _data;
+    if (_owner) delete[] _data;
 
     _data = other._data;
+    _owner = other._owner;
     _capacity = other._capacity;
     _read_pos = other._read_pos;
     _write_pos = other._write_pos;
 
     other._data = nullptr;
+    other._owner = false;
     other._capacity = 0;
     other._read_pos = 0;
     other._write_pos = 0;
@@ -155,8 +160,9 @@ void SrsBuffer::resize(size_t size)
 
     char* new_data = new char[size];
     memcpy(new_data, _data, _write_pos);
-    delete[] _data;
+    if (_owner) delete[] _data;
     _data = new_data;
+    _owner = true;
     _capacity = size;
 }
 

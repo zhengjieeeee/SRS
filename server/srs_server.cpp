@@ -1,7 +1,8 @@
 #include <unordered_map>
 
-#include "protocol/rtmp/srs_protocol_rtmp_conn.h"
+#include "rtmp/srs_server_rtmp_conn.h"
 #include "srs_core_config.h"
+#include "srs_core_ulit.h"
 #include "srs_kernel_resource.h"
 #include "srs_server.h"
 #include "srs_server_log.h"
@@ -38,7 +39,6 @@ ISrsIpListener* SrsServer::str_to_listener(const std::string& name)
 
     return nullptr;
 }
-
 
 void SrsServer::init_listeners()
 {
@@ -140,7 +140,7 @@ srs_error_t SrsServer::listen()
     for (auto listener : _listeners) {
         err = listener->listen();
         if (err != SRS_SUCCESS) {
-            LOG_ERROR_SERVER("SrsServer listener listen failed, desc:%s", SrsError::desc_all(err));
+            LOG_ERROR_SERVER("SrsServer listener listen failed, desc:%s", SrsError::desc_all(err).c_str());
             return err;
         }
     }
@@ -161,7 +161,7 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
 
     if (listener->name() == "rtmp")
     {
-        ISrsProtocolReadWriter* io = new SrsSocket(fd);
+        std::shared_ptr<ISrsProtocolReadWriter> io = std::make_shared<SrsSocket>(fd);
         SrsRtmpConn* conn = new SrsRtmpConn(io);
         
         bool exists = false;

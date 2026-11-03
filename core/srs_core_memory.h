@@ -1,5 +1,8 @@
 #pragma once
 
+#include <stdint.h>
+#include <stddef.h>
+
 template <typename T>
 class SrsUniquePtr
 {
@@ -32,13 +35,21 @@ public:
         return _ptr;
     }
 
+    T& operator*()
+    {
+        return *_ptr;
+    }
+
+    operator bool() const
+    {
+        return !(_ptr == nullptr);
+    }
+
 private:
     SrsUniquePtr(const SrsUniquePtr&);
     SrsUniquePtr(SrsUniquePtr&&);
     SrsUniquePtr<T>& operator=(const SrsUniquePtr&);
     SrsUniquePtr<T>& operator=(SrsUniquePtr&&);
-    T& operator*();
-    operator bool() const;
 
 private:
     T* _ptr;
@@ -76,13 +87,21 @@ public:
         return _ptr[index];
     }
 
+    T& operator*()
+    {
+        return *_ptr;
+    }
+
+    operator bool() const
+    {
+        return !(_ptr == nullptr);
+    }
+
 private:
     SrsUniquePtr(const SrsUniquePtr&);
     SrsUniquePtr(SrsUniquePtr&&);
     SrsUniquePtr<T>& operator=(const SrsUniquePtr&);
     SrsUniquePtr<T>& operator=(SrsUniquePtr&&);
-    T& operator*();
-    operator bool() const;
 
 private:
     T* _ptr;
@@ -176,9 +195,15 @@ private:
         other._ref_count = nullptr;
     }
 
-private:
-    T* operator*();
-    operator bool() const;
+    T& operator*()
+    {
+        return *_ptr;
+    }
+
+    operator bool() const
+    {
+        return !(_ptr == nullptr);
+    }
 
 private:
     T* _ptr;

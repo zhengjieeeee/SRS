@@ -11,8 +11,8 @@ struct SrsRtmpHandshakeBytes
     SrsRtmpHandshakeBytes();
     ~SrsRtmpHandshakeBytes();
 
-    srs_error_t read_c0c1(std::shared_ptr<ISrsProtocolReadWriter> io);
-    srs_error_t read_c2(std::shared_ptr<ISrsProtocolReadWriter> io);
+    srs_error_t read_c0c1(ISrsProtocolReadWriter* io);
+    srs_error_t read_c2(ISrsProtocolReadWriter* io);
     srs_error_t create_s0s1s2(const char* c1);
 
     void dispose();
@@ -31,6 +31,9 @@ class SrsRtmpChunkStream
 
 class SrsProtocol
 {
+public:
+    SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter> io);
+    ~SrsProtocol() = default;
 
 private:
     std::shared_ptr<ISrsProtocolReadWriter> _io;
@@ -41,7 +44,7 @@ private:
 class SrsRtmpServer
 {
 public:
-    SrsRtmpServer(ISrsProtocolReadWriter* io);
+    SrsRtmpServer(std::shared_ptr<ISrsProtocolReadWriter> io);
     ~SrsRtmpServer();
 
     srs_error_t simple_hand_shake();

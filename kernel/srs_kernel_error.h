@@ -14,7 +14,8 @@ enum SrsErrorCode
     STATE_ERROR,
     EXISTS,
     START_FAILED,
-    
+    NOT_FOUND,
+
     // Coroutine
     COROUTINE_START_FAILED = 100,
 

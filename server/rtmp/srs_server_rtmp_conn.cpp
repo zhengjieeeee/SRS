@@ -1,16 +1,35 @@
-#include "srs_protocol_rtmp_conn.h"
+#include "srs_server_rtmp_conn.h"
 #include "srs_protocol_log.h"
+#include "srs_core_ulit.h"
 
-SrsRtmpConn::SrsRtmpConn(ISrsProtocolReadWriter* io)
-    : _coro(nullptr)
+SrsRtmpConn::SrsRtmpConn(std::shared_ptr<ISrsProtocolReadWriter> io)
+    : _id(generate_id())
+    , _coro(nullptr)
     , _rtmp(std::make_unique<SrsRtmpServer>(io))
 {
 
 }
 
-SrsRtmpConn::~SrsRtmpConn() 
+SrsRtmpConn::~SrsRtmpConn()
 {
 
+}
+
+void SrsRtmpConn::stop(const std::string& reason)
+{
+    if (_coro) {
+        _coro->stop(reason);
+    }
+}
+
+const std::string& SrsRtmpConn::get_id()
+{
+    return _id;
+}
+
+const std::string& SrsRtmpConn::desc()
+{
+    return _id;
 }
 
 void SrsRtmpConn::loop()

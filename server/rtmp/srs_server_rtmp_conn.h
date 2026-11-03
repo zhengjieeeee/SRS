@@ -5,12 +5,13 @@
 #include "srs_kernel_resource.h"
 #include "srs_kernel_st.h"
 #include "srs_protocol_socket.h"
-# include "srs_protocol_rtmp_stack.h"
+#include "rtmp/srs_protocol_rtmp_stack.h"
+#include "srs_server_source.h"
 
 class SrsRtmpConn : public ISrsCoroutineHandler, public ISrsResource
 {
 public:
-    SrsRtmpConn(ISrsProtocolReadWriter* io);
+    SrsRtmpConn(std::shared_ptr<ISrsProtocolReadWriter> io);
     ~SrsRtmpConn();
 
     srs_error_t start();
@@ -28,6 +29,8 @@ private:
     void loop() override;
     
 private:
-    std::unique_ptr<SrsCoroutine> _coro;
-    std::unique_ptr<SrsRtmpServer> _rtmp;
+    std::string                             _id;
+    std::unique_ptr<SrsCoroutine>           _coro;
+    std::unique_ptr<SrsRtmpServer>          _rtmp;
+    std::unique_ptr<SrsLiveConsumer>        _consumer;
 };

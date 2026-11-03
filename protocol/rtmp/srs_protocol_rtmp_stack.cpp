@@ -21,7 +21,7 @@ SrsRtmpHandshakeBytes::~SrsRtmpHandshakeBytes()
     dispose();
 }
 
-srs_error_t SrsRtmpHandshakeBytes::read_c0c1(std::shared_ptr<ISrsProtocolReadWriter> io)
+srs_error_t SrsRtmpHandshakeBytes::read_c0c1(ISrsProtocolReadWriter* io)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -47,7 +47,7 @@ srs_error_t SrsRtmpHandshakeBytes::read_c0c1(std::shared_ptr<ISrsProtocolReadWri
     return err;
 }
 
-srs_error_t SrsRtmpHandshakeBytes::read_c2(std::shared_ptr<ISrsProtocolReadWriter> io)
+srs_error_t SrsRtmpHandshakeBytes::read_c2(ISrsProtocolReadWriter* io)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -80,12 +80,12 @@ srs_error_t SrsRtmpHandshakeBytes::create_s0s1s2(const char* c1)
     _s0s1s2 = new char[SRS_RTMP_S0S1S2_SIZE];
     generate_random_bytes(_s0s1s2, SRS_RTMP_S0S1S2_SIZE);
 
-    SrsBuffer stream(_s0s1s2, SRS_RTMP_S0S1S2_SIZE);
+    SrsBuffer stream(_s0s1s2, 9);
     stream.write_1bytes(0x03);
     stream.write_4bytes(((int32_t) ::time(NULL)));
     stream.append(_c0c1 + 1, 4);
 
-    memcpy(_s0s1s2 + SRS_RTMP_C0C1_SIZE, _c0c1, SRS_RTMP_C0C1_SIZE - 1);
+    memcpy(_s0s1s2 + SRS_RTMP_C0C1_SIZE, c1, SRS_RTMP_C0C1_SIZE - 1);
 
     return err;
 }
@@ -97,8 +97,15 @@ void SrsRtmpHandshakeBytes::dispose()
     delete[] _c2;     _c2     = nullptr;
 }
 
+// SrsProtocol
+SrsProtocol::SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter> io)
+    : _io(io)
+    , _recv_buffer(8 * 1024)
+{
+}
+
 // SrsRtmpServer
-SrsRtmpServer::SrsRtmpServer(ISrsProtocolReadWriter* io)
+SrsRtmpServer::SrsRtmpServer(std::shared_ptr<ISrsProtocolReadWriter> io)
     : _io(io)
     , _hand_shake(std::make_unique<SrsRtmpHandshakeBytes>())
     , _protocol(std::make_unique<SrsProtocol>(io))
@@ -114,7 +121,7 @@ srs_error_t SrsRtmpServer::simple_hand_shake()
 {
     srs_error_t err = SRS_SUCCESS;
 
-    err = _hand_shake->read_c0c1(_io);
+    err = _hand_shake->read_c0c1(_io.get());
     if (err != SRS_SUCCESS) {
         return srs_error_wrap(err, RTMP_HANDSHAKE_ERROR, "", "SrsRtmpServer simple_hand_shake read_c0c1 failed");
     }
@@ -122,9 +129,15 @@ srs_error_t SrsRtmpServer::simple_hand_shake()
     err = _hand_shake->create_s0s1s2(_hand_shake->_c0c1 + 1);
     if (err != SRS_SUCCESS) {
         return srs_error_wrap(err, RTMP_HANDSHAKE_ERROR, "", "SrsRtmpServer simple_hand_shake create_s0s1s2 failed");
-    }   
+    }
 
-    err = _hand_shake->read_c2(_io);
+    ssize_t nwrite = 0;
+    err = _io->write(_hand_shake->_s0s1s2, SRS_RTMP_S0S1S2_SIZE, &nwrite);
+    if (err != SRS_SUCCESS) {
+        return srs_error_wrap(err, RTMP_HANDSHAKE_ERROR, "", "SrsRtmpServer simple_hand_shake write s0s1s2 failed");
+    }
+
+    err = _hand_shake->read_c2(_io.get());
     if (err != SRS_SUCCESS) {
         return srs_error_wrap(err, RTMP_HANDSHAKE_ERROR, "", "SrsRtmpServer simple_hand_shake read_c2 failed");
     }
