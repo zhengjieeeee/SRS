@@ -29,8 +29,9 @@ private:
     void loop() override;
     
 private:
-    std::string                             _id;
-    std::unique_ptr<SrsCoroutine>           _coro;
-    std::unique_ptr<SrsRtmpServer>          _rtmp;
-    std::unique_ptr<SrsLiveConsumer>        _consumer;
+    std::string                         _id;
+    std::unique_ptr<SrsCoroutine>       _coro;
+    std::unique_ptr<SrsRtmpServer>      _rtmp;
+    std::unique_ptr<SrsLiveConsumer>    _consumer;
+    std::shared_ptr<SrsLiveSource>      _source;
 };

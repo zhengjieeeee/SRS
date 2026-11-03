@@ -6,36 +6,7 @@
 
 #include "srs_core_memory.h"
 #include "srs_kernel_error.h"
-
-enum SrsMediaType
-{
-    SRS_MEDIA_TYPE_AUDIO    = 8,
-    SRS_MEDIA_TYPE_VIDEO    = 9,
-    SRS_MEDIA_TYPE_METADATA = 18,
-};
-
-class SrsMediaPacket
-{
-public:
-    SrsMediaPacket();
-    ~SrsMediaPacket();
-
-    SrsMediaPacket(const SrsMediaPacket&) = delete;
-    SrsMediaPacket& operator=(const SrsMediaPacket&) = delete;
-
-    SrsMediaPacket* copy();
-
-    bool is_audio() const;
-    bool is_video() const;
-    bool is_av() const;
-    bool is_sequence_header() const;
-
-public:
-    int      _type;       // SrsMediaType
-    uint32_t _timestamp;  // ms
-    char*    _payload;
-    int      _size;
-};
+#include "srs_protocol_socket.h"
 
 class SrsMessageQueue
 {
@@ -67,7 +38,7 @@ private:
 class SrsLiveConsumer
 {
 public:
-    SrsLiveConsumer(ISrsSource* source);
+    SrsLiveConsumer(SrsLiveSource* source);
     ~SrsLiveConsumer();
 
     srs_error_t enqueue(SrsMediaPacket* msg);
@@ -80,7 +51,7 @@ private:
     void correct_jitter(SrsMediaPacket* msg);
 
 private:
-    ISrsSource*     _source;
+    SrsLiveSource*  _source;
     SrsMessageQueue _queue;
     bool            _paused;
 

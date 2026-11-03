@@ -22,18 +22,3 @@ void SrsSourceManager::gc()
         }
     }
 }
-
-bool SrsLiveSource::expired()
-{
-    return true;
-}
-
-SrsLiveSource::SrsLiveSource()
-    : _can_publish(true)
-    , _idle_at(0)
-{
-}
-
-SrsLiveSource::~SrsLiveSource()
-{
-}
