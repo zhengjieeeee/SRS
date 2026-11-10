@@ -7,6 +7,9 @@
 #include "srs_core_memory.h"
 #include "srs_kernel_error.h"
 #include "srs_protocol_socket.h"
+#include "rtmp/srs_protocol_rtmp_stack.h"
+
+class SrsLiveSource;
 
 class SrsMessageQueue
 {

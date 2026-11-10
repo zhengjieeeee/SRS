@@ -1,13 +1,13 @@
 #include <time.h>
 
-#include "srs_core_ulit.h"
+#include "srs_core_util.h"
 #include "srs_protocol_rtmp_stack.h"
 
+// SrsRtmpHandshakeBytes
 constexpr int SRS_RTMP_C0C1_SIZE   = 1537;
 constexpr int SRS_RTMP_S0S1S2_SIZE = 3073;
 constexpr int SRS_RTMP_C2_SIZE     = 1536;
 
-// SrsRtmpHandshakeBytes
 SrsRtmpHandshakeBytes::SrsRtmpHandshakeBytes()
     : _proxy_real_ip(0)
     , _c0c1(nullptr)
@@ -98,14 +98,44 @@ void SrsRtmpHandshakeBytes::dispose()
 }
 
 // SrsProtocol
-SrsProtocol::SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter> io)
+SrsProtocol::SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter>& io)
     : _io(io)
     , _recv_buffer(8 * 1024)
 {
 }
 
+srs_error_t SrsProtocol::recv_message(SrsRtmpCommonMessage** pkt)
+{
+    srs_error_t err = SRS_SUCCESS;
+
+    *pkt = nullptr;
+
+    while (true) {
+        SrsRtmpCommonMessage* msg = new SrsRtmpCommonMessage();
+        if ((err = recv_interlaced_message(&msg)) != SRS_SUCCESS) {
+            delete msg;
+            return srs_error_wrap(err, READ_FAILED, "", "SrsProtocol recv message failed");
+        }
+
+        if (!msg) 
+            continue;
+
+        if (msg->_size <= 0 || msg->)
+
+        *pkt = msg;
+        break;
+    }
+
+    return err;
+}
+
+srs_error_t SrsProtocol::recv_interlaced_message(SrsRtmpCommonMessage** pkt)
+{
+
+}
+
 // SrsRtmpServer
-SrsRtmpServer::SrsRtmpServer(std::shared_ptr<ISrsProtocolReadWriter> io)
+SrsRtmpServer::SrsRtmpServer(std::shared_ptr<ISrsProtocolReadWriter>& io)
     : _io(io)
     , _hand_shake(std::make_unique<SrsRtmpHandshakeBytes>())
     , _protocol(std::make_unique<SrsProtocol>(io))
@@ -142,5 +172,12 @@ srs_error_t SrsRtmpServer::simple_hand_shake()
         return srs_error_wrap(err, RTMP_HANDSHAKE_ERROR, "", "SrsRtmpServer simple_hand_shake read_c2 failed");
     }
 
+    _hand_shake.reset();
+
     return err;
+}
+
+srs_error_t SrsRtmpServer::recv_message(SrsRtmpCommonMessage** pkt)
+{
+    return _protocol->recv_message(pkt);
 }

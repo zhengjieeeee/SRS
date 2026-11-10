@@ -195,6 +195,7 @@ private:
         other._ref_count = nullptr;
     }
 
+public:
     T& operator*()
     {
         return *_ptr;

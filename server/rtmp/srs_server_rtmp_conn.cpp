@@ -1,6 +1,6 @@
-#include "srs_server_rtmp_conn.h"
+#include "srs_core_util.h"
 #include "srs_protocol_log.h"
-#include "srs_core_ulit.h"
+#include "srs_server_rtmp_conn.h"
 
 SrsRtmpConn::SrsRtmpConn(std::shared_ptr<ISrsProtocolReadWriter> io)
     : _id(generate_id(4))
@@ -52,8 +52,8 @@ void SrsRtmpConn::loop()
             break;
         }
 
-        SrsMediaPacket* pkt = nullptr;
-        err = _rtmp->recv_message(pkt);
+        SrsRtmpCommonMessage* pkt = nullptr;
+        err = _rtmp->recv_message(&pkt);
         if (err != SRS_SUCCESS) {
             LOG_ERROR_PROTOCOL("SrsRtmpConn recv message failed, coro id:%s, desc:%s",
                                _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
@@ -61,19 +61,6 @@ void SrsRtmpConn::loop()
             break;
         }
 
-        if (pkt->_type == SRS_MEDIA_TYPE_VIDEO) {
-            if (_source) {
-                _source->on_video(pkt, pkt->is_sequence_header());
-            }
-        } else if (pkt->_type == SRS_MEDIA_TYPE_AUDIO) {
-            if (_source) {
-                _source->on_audio(pkt);
-            }
-        } else if (pkt->_type == SRS_MEDIA_TYPE_METADATA) {
-            if (_source) {
-                _source->on_metadata(pkt);
-            }
-        }
 
         delete pkt;
     }

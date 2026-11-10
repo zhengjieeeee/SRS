@@ -237,7 +237,7 @@ SrsMemoryBlock::SrsMemoryBlock(char* data, size_t size)
 SrsMemoryBlock::~SrsMemoryBlock()
 {
     if (_data) {
-        delete _data;
+        delete[] _data;
         _data = nullptr;
         _size = 0;
     }
@@ -275,7 +275,7 @@ void SrsMemoryBlock::copy(const SrsMemoryBlock& other)
         return;
 
     if (_size < other._size) {
-        delete _data;
+        delete[] _data;
         _data = new char[other._size];
     }
 
@@ -288,7 +288,7 @@ void SrsMemoryBlock::move(SrsMemoryBlock&& other)
     if (this == &other)
         return;
 
-    delete _data;
+    delete[] _data;
     _data = other._data;
     _size = other._size;
 

@@ -5,8 +5,8 @@
 #include "srs_kernel_resource.h"
 #include "srs_kernel_st.h"
 #include "srs_protocol_socket.h"
-#include "rtmp/srs_protocol_rtmp_stack.h"
 #include "srs_server_source.h"
+#include "rtmp/srs_protocol_rtmp_stack.h"
 
 class SrsRtmpConn : public ISrsCoroutineHandler, public ISrsResource
 {
