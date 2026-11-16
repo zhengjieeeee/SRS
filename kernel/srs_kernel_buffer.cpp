@@ -228,6 +228,15 @@ bool SrsBuffer::write_4bytes(int32_t data)
     return true;
 }
 
+bool SrsBuffer::read_1byte(char& data)
+{
+    if (readable_bytes() < 1) 
+        return false;
+
+    data = _data[_read_pos++];
+    return true;
+}
+
 SrsMemoryBlock::SrsMemoryBlock(char* data, size_t size)
 {
     _data = data;

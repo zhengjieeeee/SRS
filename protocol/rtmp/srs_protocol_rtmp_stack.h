@@ -41,10 +41,17 @@ public:
 private:
     srs_error_t recv_interlaced_message(SrsRtmpCommonMessage** pkt);
  
+    srs_error_t read_basic_header(char& fmt, int& cid);
+
+    srs_error_t read_message_header(SrsRtmpChunkStream* chunk, char fmt);
+
+    srs_error_t read_message_payload(SrsRtmpChunkStream* chunk, SrsRtmpCommonMessage* msg);
+
 private:
-    std::shared_ptr<ISrsProtocolReadWriter>                 _io;
-    SrsBuffer                                               _recv_buffer;
-    std::map<int, std::shared_ptr<SrsRtmpChunkStream>>      _chunk_streams;
+    std::shared_ptr<ISrsProtocolReadWriter> _io;
+    SrsBuffer                               _recv_buffer;
+    std::vector<SrsRtmpChunkStream*>        _cs_cache;
+    std::map<int, SrsRtmpChunkStream*>      _chunk_streams;
 };
 
 class SrsRtmpServer

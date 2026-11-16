@@ -48,6 +48,8 @@ public:
 
     bool write_4bytes(int32_t dta);
 
+    bool read_1byte(char& data);
+
 private:
     void copy(const SrsBuffer& other);
 
