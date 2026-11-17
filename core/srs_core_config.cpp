@@ -10,7 +10,7 @@ srs_error_t SrsConfigManager::load(const std::string& path)
         _config = toml::parse_file(path);
     }
     catch(const toml::parse_error& e) {
-        return srs_error_new(PARSE_FAILED, "", "SrsConfigManager toml parse the path failed, err:%s", e.what());
+        return srs_error_new(PARSE_FAILED, "SrsConfigManager toml parse the path failed, err:%s", e.what());
     }
     
     return err;

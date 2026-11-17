@@ -95,6 +95,11 @@ void SrsBuffer::move(SrsBuffer&& other)
     other._write_pos = 0;
 }
 
+int SrsBuffer::capacity()
+{
+    return _capacity;
+}
+
 const char* SrsBuffer::begin_read() const
 {
     if (_read_pos == _write_pos)

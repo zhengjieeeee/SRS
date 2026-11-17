@@ -20,6 +20,8 @@ public:
     virtual void stop(const std::string& reason) = 0;
 };
 
+std::string srs_get_current_coro_id();
+
 class SrsCoroutine
 {
 public:
@@ -41,6 +43,5 @@ private:
     std::function<void()>        _func;
     St_Coroutine::Scheduler*     _scheduler;
     St_Coroutine::Coroutine*     _coro;
-    std::string                  _coro_id;
     srs_error_t                  _err;
 };

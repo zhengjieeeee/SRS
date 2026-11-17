@@ -52,14 +52,14 @@ srs_error_t SrsResourceManager::start()
     srs_error_t err = SRS_SUCCESS;
 
     if (_coro) {
-        return srs_error_new(COROUTINE_START_FAILED, _coro->get_id(), 
+        return srs_error_new(COROUTINE_START_FAILED,
                              "SrsResourceManager coro is not nullptr");
     }
 
     _coro = std::make_unique<SrsCoroutine>("SrsResourceManager");
     err = _coro->start(std::bind(&SrsResourceManager::loop, this));
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, COROUTINE_START_FAILED, _coro->get_id(), "SrsResourceManager start the coro failed");
+        return srs_error_wrap(err, COROUTINE_START_FAILED, "SrsResourceManager start the coro failed");
     }
 
     return err;

@@ -2,7 +2,7 @@
 
 #include "rtmp/srs_server_rtmp_conn.h"
 #include "srs_core_config.h"
-#include "srs_core_ulit.h"
+#include "srs_core_util.h"
 #include "srs_kernel_resource.h"
 #include "srs_server.h"
 #include "srs_server_log.h"
@@ -66,18 +66,18 @@ srs_error_t SrsServer::init(const std::string& path)
     srs_error_t err = SRS_SUCCESS;
 
     if (_quit) {
-        return srs_error_new(STATE_ERROR, "", "SrsServer is quit");
+        return srs_error_new(STATE_ERROR, "SrsServer is quit");
     }
 
     if (_coro) {
-        return srs_error_new(VALID_PTR, "", "SrsServer is inited");
+        return srs_error_new(VALID_PTR, "SrsServer is inited");
     }
 
     _coro = std::make_unique<SrsCoroutine>("SrsServer");
 
     err = _global_config_manager->load(path);
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, PARSE_FAILED, "", "SrsServer config manager load failed, path:%s", path.c_str());
+        return srs_error_wrap(err, PARSE_FAILED, "SrsServer config manager load failed, path:%s", path.c_str());
     }
 
     init_listeners();
@@ -92,21 +92,21 @@ srs_error_t SrsServer::run()
     srs_error_t err = SRS_SUCCESS;
 
     if (_quit) {
-        return srs_error_new(STATE_ERROR, "", "SrsServer is quit");
+        return srs_error_new(STATE_ERROR, "SrsServer is quit");
     }
 
     if (!_init) {
-        return srs_error_new(NOT_INIT, "", "SrsServer is not init");
+        return srs_error_new(NOT_INIT, "SrsServer is not init");
     }
 
     err = listen();
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, STOP, "", "SrsServer listen failed");
+        return srs_error_wrap(err, STOP, "SrsServer listen failed");
     }
 
     err = _coro->start(std::bind(&SrsServer::loop, this));
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, STOP, "", "SrsServer run failed");
+        return srs_error_wrap(err, STOP, "SrsServer run failed");
     }
 
     return err;
@@ -129,11 +129,11 @@ srs_error_t SrsServer::listen()
 {
     srs_error_t err = SRS_SUCCESS;
     if (_quit) {
-        return srs_error_new(STATE_ERROR, "", "SrsServer is quit");
+        return srs_error_new(STATE_ERROR, "SrsServer is quit");
     }
 
     if (!_init) {
-        return srs_error_new(NOT_INIT, "", "SrsServer is not init");
+        return srs_error_new(NOT_INIT, "SrsServer is not init");
     }
 
 
@@ -167,12 +167,12 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
         bool exists = false;
         _global_resource_manager->add(conn, &exists);
         if (exists) {
-            return srs_error_new(EXISTS, _coro->get_id(), "SrsRtmpConn is exists, fd:%d", fd);
+            return srs_error_new(EXISTS, "SrsRtmpConn is exists, fd:%d", fd);
         }
 
         err = conn->start();
         if (err != SRS_SUCCESS) {
-            return srs_error_wrap(err, START_FAILED, _coro->get_id(), "SrsRtmpConn start failed, fd:%d", fd);
+            return srs_error_wrap(err, START_FAILED, "SrsRtmpConn start failed, fd:%d", fd);
         }
     }
 

@@ -32,7 +32,7 @@ srs_error_t SrsSocket::read(void* buf, size_t size, ssize_t* nread)
                              "SrsSocket recv failed, fd:%d, error:%s", _fd, strerror(errno));
     }
     if (n == 0) {
-        return srs_error_new(NET_CLOSED, "", "SrsSocket peer closed, fd:%d", _fd);
+        return srs_error_new(NET_CLOSED, "SrsSocket peer closed, fd:%d", _fd);
     }
 
     *nread = n;
@@ -49,7 +49,7 @@ srs_error_t SrsSocket::read_fully(void* buf, size_t size, ssize_t* nread)
                              "SrsSocket recv fully failed, fd:%d, size:%zu, error:%s", _fd, size, strerror(errno));
     }
     if (static_cast<size_t>(n) < size) {
-        return srs_error_new(NET_CLOSED, "", "SrsSocket peer closed, fd:%d, expect:%zu, actual:%zd", _fd, size, n);
+        return srs_error_new(NET_CLOSED, "SrsSocket peer closed, fd:%d, expect:%zu, actual:%zd", _fd, size, n);
     }
 
     *nread = n;

@@ -74,7 +74,7 @@ srs_error_t SrsRtmpConn::start()
 
     _coro = std::make_unique<SrsCoroutine>("rtmp-conn");
     if ((err = _coro->start(std::bind(&SrsRtmpConn::loop, this))) != SRS_SUCCESS) {
-        return srs_error_wrap(err, COROUTINE_START_FAILED, "", "SrsRtmpConn start failed");
+        return srs_error_wrap(err, COROUTINE_START_FAILED, "SrsRtmpConn start failed");
     }
 
     return err;

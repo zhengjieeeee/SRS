@@ -1,6 +1,7 @@
 #include <stdarg.h>
 
 #include "srs_kernel_error.h"
+#include "srs_kernel_st.h"
 
 void SrsError::build_msg(std::string&msg, const char* fmt, va_list ap)
 {
@@ -29,12 +30,12 @@ void SrsError::format(SrsError* err, std::string&format)
     format.append(cur);
 }
 
-SrsError* SrsError::create(int code, const std::string& coro_id, const char* file, const char* func, int line, const char* fmt, ...)
+SrsError* SrsError::create(int code, const char* file, const char* func, int line, const char* fmt, ...)
 {
     SrsError* err = new SrsError();
 
     err->_code = code;
-    err->_coro_id = coro_id;
+    err->_coro_id = srs_get_current_coro_id();
     err->_wrapped = nullptr;
     err->_file = file;
     err->_func = func;
@@ -48,12 +49,12 @@ SrsError* SrsError::create(int code, const std::string& coro_id, const char* fil
     return err;
 }
 
-SrsError* SrsError::wrap(SrsError* err, int code, const std::string& coro_id, const char* file, const char* func, int line, const char* fmt, ...)
+SrsError* SrsError::wrap(SrsError* err, int code, const char* file, const char* func, int line, const char* fmt, ...)
 {
     SrsError* wrapper = new SrsError();
 
     wrapper->_code = code;
-    wrapper->_coro_id = coro_id;
+    wrapper->_coro_id = srs_get_current_coro_id();
     wrapper->_wrapped = err;
     wrapper->_file = file;
     wrapper->_func = func;

@@ -16,6 +16,8 @@ public:
     SrsBuffer& operator=(const SrsBuffer& other);
     SrsBuffer& operator=(SrsBuffer&& other);
 
+    int capacity();
+
     const char* begin_read() const;
 
     char* begin_write();

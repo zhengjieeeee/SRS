@@ -72,27 +72,27 @@ srs_error_t SrsTcpListener::listen()
     srs_error_t err = SRS_SUCCESS;
 
     if (_coro) {
-        return srs_error_new(COROUTINE_START_FAILED, _coro->get_id(), 
+        return srs_error_new(COROUTINE_START_FAILED,
                              "SrsTcpListener coro is not nullptr, name:%s", _name.c_str());
     }
 
     if (_listen_fd != -1) {
-        return srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener listen fd is not null, _name:%s", _name.c_str());
+        return srs_error_new(NET_INIT_FAILED, "SrsTcpListener listen fd is not null, _name:%s", _name.c_str());
     }
 
     if (_port == 0) {
-        return srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener invalid port:%d, name:%s", _port, _name.c_str());
+        return srs_error_new(NET_INIT_FAILED, "SrsTcpListener invalid port:%d, name:%s", _port, _name.c_str());
     }
 
     _listen_fd = ::socket(AF_INET, SOCK_STREAM, 0);
     if (_listen_fd == -1) {
-        return srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener create socket failed, name:%s, error:%s",
+        return srs_error_new(NET_INIT_FAILED, "SrsTcpListener create socket failed, name:%s, error:%s",
                              _name.c_str(), strerror(errno));
     }
 
     int reuse = 1;
     if (setsockopt(_listen_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener setsockopt SO_REUSEADDR failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsTcpListener setsockopt SO_REUSEADDR failed, name:%s, error:%s",
                             _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -101,7 +101,7 @@ srs_error_t SrsTcpListener::listen()
 
     int flags = fcntl(_listen_fd, F_GETFL, 0);
     if (flags == -1 || fcntl(_listen_fd, F_SETFL, flags | O_NONBLOCK) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener set non-block failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsTcpListener set non-block failed, name:%s, error:%s",
                             _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -115,14 +115,14 @@ srs_error_t SrsTcpListener::listen()
     if (_ip.empty()) {
         addr.sin_addr.s_addr = htonl(INADDR_ANY);
     } else if (inet_pton(AF_INET, _ip.c_str(), &addr.sin_addr) != 1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener invalid ip:%s, name:%s", _ip.c_str(), _name.c_str());
+        err = srs_error_new(NET_INIT_FAILED, "SrsTcpListener invalid ip:%s, name:%s", _ip.c_str(), _name.c_str());
         ::close(_listen_fd);
         _listen_fd = -1;
         return err;
     }
 
     if (::bind(_listen_fd, (sockaddr*)&addr, sizeof(addr)) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener bind %s:%d failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsTcpListener bind %s:%d failed, name:%s, error:%s",
                             _ip.c_str(), _port, _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -131,7 +131,7 @@ srs_error_t SrsTcpListener::listen()
 
     const int backlog = 1024;
     if (::listen(_listen_fd, backlog) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsTcpListener listen %s:%d failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsTcpListener listen %s:%d failed, name:%s, error:%s",
                             _ip.c_str(), _port, _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -141,7 +141,7 @@ srs_error_t SrsTcpListener::listen()
     _coro = std::make_unique<SrsCoroutine>(_name);
     err = _coro->start(std::bind(&SrsTcpListener::loop, this));
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, COROUTINE_START_FAILED, _coro->get_id(), 
+        return srs_error_wrap(err, COROUTINE_START_FAILED, 
                               "SrsTcpListener start the coro failed, name%s",
                                _name.c_str());
     }
@@ -241,27 +241,27 @@ srs_error_t SrsUdpListener::listen()
     srs_error_t err = SRS_SUCCESS;
 
     if (_coro) {
-        return srs_error_new(COROUTINE_START_FAILED, _coro->get_id(),
+        return srs_error_new(COROUTINE_START_FAILED,
                              "SrsUdpListener coro is not nullptr, name:%s", _name.c_str());
     }
 
     if (_listen_fd != -1) {
-        return srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener listen fd is not null, _name:%s", _name.c_str());
+        return srs_error_new(NET_INIT_FAILED, "SrsUdpListener listen fd is not null, _name:%s", _name.c_str());
     }
 
     if (_port <= 0 || _port > 65535) {
-        return srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener invalid port:%d, name:%s", _port, _name.c_str());
+        return srs_error_new(NET_INIT_FAILED, "SrsUdpListener invalid port:%d, name:%s", _port, _name.c_str());
     }
 
     _listen_fd = ::socket(AF_INET, SOCK_DGRAM, 0);
     if (_listen_fd == -1) {
-        return srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener create socket failed, name:%s, error:%s",
+        return srs_error_new(NET_INIT_FAILED, "SrsUdpListener create socket failed, name:%s, error:%s",
                              _name.c_str(), strerror(errno));
     }
 
     int reuse = 1;
     if (setsockopt(_listen_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener setsockopt SO_REUSEADDR failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsUdpListener setsockopt SO_REUSEADDR failed, name:%s, error:%s",
                             _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -270,7 +270,7 @@ srs_error_t SrsUdpListener::listen()
 
     int flags = fcntl(_listen_fd, F_GETFL, 0);
     if (flags == -1 || fcntl(_listen_fd, F_SETFL, flags | O_NONBLOCK) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener set non-block failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsUdpListener set non-block failed, name:%s, error:%s",
                             _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -284,14 +284,14 @@ srs_error_t SrsUdpListener::listen()
     if (_ip.empty()) {
         addr.sin_addr.s_addr = htonl(INADDR_ANY);
     } else if (inet_pton(AF_INET, _ip.c_str(), &addr.sin_addr) != 1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener invalid ip:%s, name:%s", _ip.c_str(), _name.c_str());
+        err = srs_error_new(NET_INIT_FAILED, "SrsUdpListener invalid ip:%s, name:%s", _ip.c_str(), _name.c_str());
         ::close(_listen_fd);
         _listen_fd = -1;
         return err;
     }
 
     if (::bind(_listen_fd, (sockaddr*)&addr, sizeof(addr)) == -1) {
-        err = srs_error_new(NET_INIT_FAILED, "", "SrsUdpListener bind %s:%d failed, name:%s, error:%s",
+        err = srs_error_new(NET_INIT_FAILED, "SrsUdpListener bind %s:%d failed, name:%s, error:%s",
                             _ip.c_str(), _port, _name.c_str(), strerror(errno));
         ::close(_listen_fd);
         _listen_fd = -1;
@@ -303,7 +303,7 @@ srs_error_t SrsUdpListener::listen()
     _coro = std::make_unique<SrsCoroutine>(_name);
     err = _coro->start(std::bind(&SrsUdpListener::loop, this));
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, COROUTINE_START_FAILED, _coro->get_id(),
+        return srs_error_wrap(err, COROUTINE_START_FAILED,
                               "SrsUdpListener start the coro failed, name:%s",
                                _name.c_str());
     }

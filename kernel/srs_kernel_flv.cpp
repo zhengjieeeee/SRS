@@ -115,7 +115,7 @@ void SrsRtmpCommonMessage::create_payload(int size)
 srs_error_t SrsRtmpCommonMessage::create(SrsMessageHeader* header, char* body, int size)
 {
     if (size < 0) {
-        return srs_error_new(PARSE_FAILED, "", "create message size=%d", size);
+        return srs_error_new(PARSE_FAILED, "create message size=%d", size);
     }
 
     char* data = new char[size];
