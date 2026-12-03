@@ -21,11 +21,11 @@ srs_error_t SrsStream::recv(ISrsProtocolReader* io, int size)
 
     ssize_t n = 0;
     if ((err = io->read_fully(_buffer->begin_write(), size, &n)) != SRS_SUCCESS) {
-        return srs_error_wrap(err, READ_FULLY_FAILED, "SrsStream read fully failed");
+        return srs_error_wrap(err, READ_FULLY_FAILED, "read fully failed");
     }
 
     if (n != size) {
-        return srs_error_new(READ_FULLY_FAILED, "SrsStream read bytes:%d, need bytes:%d", (int)n, size);
+        return srs_error_new(READ_FULLY_FAILED, "incomplete read, actual:%d, expected:%d", (int)n, size);
     }
 
     _buffer->written_bytes(n);

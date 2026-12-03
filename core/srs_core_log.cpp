@@ -37,13 +37,13 @@ SrsLog::~SrsLog()
 {
 }
 
-void SrsLog::write(SrsLogLevel level, const char* module, const char* file_name, int line, const char* fmt, ...)
+void SrsLog::write(SrsLogLevel level, const char* module, const char* file_name, int line, const char* func, const char* fmt, ...)
 {
-    // format: time [level][module][file:line] msg
+    // format: time [level][module][file:line][func] msg
     thread_local char buf[4096];
 
-    int n = snprintf(buf, sizeof(buf), "%s [%s][%s][%s:%d] ",
-                     now_time(), LogLevelToString(level), module, file_name, line);
+    int n = snprintf(buf, sizeof(buf), "%s [%s][%s][%s:%d][%s] ",
+                     now_time(), LogLevelToString(level), module, file_name, line, func);
     if (n < 0) {
         return;
     }

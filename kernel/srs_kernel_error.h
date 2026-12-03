@@ -34,6 +34,8 @@ enum SrsErrorCode
     // rtmp
     RTMP_VERSION_ERROR,
     RTMP_HANDSHAKE_ERROR,
+    RTMP_ENCODE_ERROR,
+    RTMP_DECODE_ERROR,
 };
 
 class SrsError

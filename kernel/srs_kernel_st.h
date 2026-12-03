@@ -38,6 +38,8 @@ public:
 
     std::string get_id();
 
+    void yeild();
+    
 private:
     std::string                  _name;
     std::function<void()>        _func;

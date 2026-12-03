@@ -13,7 +13,7 @@ srs_error_t ISrsResourceManager::start()
 // ISrsCoroutineHandler
 void SrsResourceManager::loop()
 {
-    LOG_TRACE_KERNEL("SrsResourceManager loop start, coro id:%s", _coro->get_id().c_str());
+    LOG_TRACE_KERNEL("start, coro id:%s", _coro->get_id().c_str());
 
     srs_error_t err = SRS_SUCCESS;
 
@@ -21,7 +21,7 @@ void SrsResourceManager::loop()
     {
         err = _coro->pull();
         if (err != SRS_SUCCESS) {
-            LOG_TRACE_KERNEL("SrsResourceManager loop interrupt, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            LOG_TRACE_KERNEL("interrupt, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
             srs_error_free(err);
             break;
         }
@@ -33,7 +33,7 @@ void SrsResourceManager::loop()
         _cond.wait();
     }
     
-    LOG_TRACE_KERNEL("SrsResourceManager loop stop, coro id:%s", _coro->get_id().c_str());    
+    LOG_TRACE_KERNEL("stop, coro id:%s", _coro->get_id().c_str());
 } 
 
 void SrsResourceManager::stop(const std::string& reason)
@@ -53,13 +53,13 @@ srs_error_t SrsResourceManager::start()
 
     if (_coro) {
         return srs_error_new(COROUTINE_START_FAILED,
-                             "SrsResourceManager coro is not nullptr");
+                             "coro is not nullptr");
     }
 
     _coro = std::make_unique<SrsCoroutine>("SrsResourceManager");
     err = _coro->start(std::bind(&SrsResourceManager::loop, this));
     if (err != SRS_SUCCESS) {
-        return srs_error_wrap(err, COROUTINE_START_FAILED, "SrsResourceManager start the coro failed");
+        return srs_error_wrap(err, COROUTINE_START_FAILED, "start the coro failed");
     }
 
     return err;

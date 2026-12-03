@@ -82,3 +82,10 @@ std::string SrsCoroutine::get_id()
 
     return _coro->get_id();
 }
+
+void SrsCoroutine::yeild()
+{
+    if (_scheduler) {
+        _scheduler->yield();
+    }
+}

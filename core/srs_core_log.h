@@ -54,7 +54,7 @@ public:
     SrsLog();
     ~SrsLog();
 
-    void write(SrsLogLevel level, const char* module, const char* file_name, int line, const char* fmt, ...);
+    void write(SrsLogLevel level, const char* module, const char* file_name, int line, const char* func, const char* fmt, ...);
 
 private:
     bool                                    _file;
@@ -64,9 +64,9 @@ private:
 
 extern std::shared_ptr<SrsLog> _global_logger;
 
-#define LOG_TRACE(module, fmt, ...) _global_logger->write(SrsLogLevel::TRACE, module, __FILE__, __LINE__, fmt, ##__VA_ARGS__)
-#define LOG_DEBUG(module, fmt, ...) _global_logger->write(SrsLogLevel::DEBUG, module, __FILE__, __LINE__,fmt, ##__VA_ARGS__)
-#define LOG_INFO(module, fmt, ...)  _global_logger->write(SrsLogLevel::INFO, module, __FILE__, __LINE__,fmt, ##__VA_ARGS__)
-#define LOG_WARN(module, fmt, ...)  _global_logger->write(SrsLogLevel::WARN, module, __FILE__, __LINE__,fmt, ##__VA_ARGS__)
-#define LOG_ERROR(module, fmt, ...) _global_logger->write(SrsLogLevel::ERROR, module, __FILE__, __LINE__,fmt, ##__VA_ARGS__)
-#define LOG_FATAL(module, fmt, ...) _global_logger->write(SrsLogLevel::FATAL, module, __FILE__, __LINE__,fmt, ##__VA_ARGS__)
+#define LOG_TRACE(module, fmt, ...) _global_logger->write(SrsLogLevel::TRACE, module, __FILE__, __LINE__, __FUNCTION__, fmt, ##__VA_ARGS__)
+#define LOG_DEBUG(module, fmt, ...) _global_logger->write(SrsLogLevel::DEBUG, module, __FILE__, __LINE__, __FUNCTION__, fmt, ##__VA_ARGS__)
+#define LOG_INFO(module, fmt, ...)  _global_logger->write(SrsLogLevel::INFO, module, __FILE__, __LINE__, __FUNCTION__, fmt, ##__VA_ARGS__)
+#define LOG_WARN(module, fmt, ...)  _global_logger->write(SrsLogLevel::WARN, module, __FILE__, __LINE__, __FUNCTION__, fmt, ##__VA_ARGS__)
+#define LOG_ERROR(module, fmt, ...) _global_logger->write(SrsLogLevel::ERROR, module, __FILE__, __LINE__, __FUNCTION__, fmt, ##__VA_ARGS__)
+#define LOG_FATAL(module, fmt, ...) _global_logger->write(SrsLogLevel::FATAL, module, __FILE__, __LINE__, __FUNCTION__, fmt, ##__VA_ARGS__)

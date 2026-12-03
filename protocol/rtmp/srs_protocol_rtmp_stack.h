@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <map>
+#include <stdint.h>
 
 #include "srs_kernel_flv.h"
 #include "srs_kernel_buffer.h"
@@ -11,6 +12,28 @@
 #define RTMP_FMT_TYPE0 0
 #define RTMP_FMT_TYPE1 1
 #define RTMP_FMT_TYPE2 2
+
+class SrsRtmpCommand
+{
+public:
+    SrsRtmpCommand() = default;
+    ~SrsRtmpCommand() = default;
+
+    virtual srs_error_t to_msg(SrsRtmpCommonMessage* msg, int stream_id);
+
+    virtual srs_error_t encode(int& size, char*& payload);
+
+    virtual srs_error_t decode(SrsBuffer* stream);
+
+    virtual int get_prefer_cid();
+
+    virtual int get_message_type();
+
+    virtual int get_size();
+
+    virtual srs_error_t encode_packet(SrsBuffer* stream);
+};
+
 
 struct SrsRtmpHandshakeBytes
 {
@@ -63,19 +86,38 @@ private:
 
     srs_error_t read_message_payload(SrsRtmpChunkStream* chunk, SrsRtmpCommonMessage** msg);
 
+    srs_error_t on_recv_message(SrsRtmpCommonMessage* pkt);
+
+    srs_error_t response_acknowledgement_message();
+    
+private:
+
+private:
+    struct AckWindowSize
+    {
+        AckWindowSize() : _window(0), _recv_bytes(0), _sequence_number(0) {}
+
+        uint32_t _window;
+        int64_t _recv_bytes;
+        uint32_t _sequence_number;
+    };
+
 private:
     std::shared_ptr<ISrsProtocolReadWriter> _io;
     SrsStream                               _in_buffer;
     int                                     _in_chunk_size;
     std::vector<SrsRtmpChunkStream*>        _cs_cache;
     std::map<int, SrsRtmpChunkStream*>      _chunk_streams;
+
+    AckWindowSize                           _in_ack_size;
+    AckWindowSize                           _out_ack_size;      
 };
 
 class SrsRtmpServer
 {
 public:
     SrsRtmpServer(std::shared_ptr<ISrsProtocolReadWriter>& io);
-    ~SrsRtmpServer();
+    ~SrsRtmpServer() = default;
 
     srs_error_t simple_hand_shake();
 
@@ -85,4 +127,24 @@ private:
     std::shared_ptr<ISrsProtocolReadWriter> _io;
     std::unique_ptr<SrsRtmpHandshakeBytes> _hand_shake;
     std::unique_ptr<SrsProtocol> _protocol;
+};
+
+class SrsAcknowledgementPacket : public SrsRtmpCommand
+{
+public:
+    SrsAcknowledgementPacket();
+    ~SrsAcknowledgementPacket();
+
+    virtual srs_error_t decode(SrsBuffer* stream);
+
+    virtual int get_prefer_cid();
+
+    virtual int get_message_type();
+
+    virtual int get_size();
+
+    virtual srs_error_t encode_packet(SrsBuffer* stream);
+
+public:
+    uint32_t _sequence_number;
 };

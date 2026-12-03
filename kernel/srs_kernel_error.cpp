@@ -25,7 +25,7 @@ void SrsError::format(SrsError* err, std::string&format)
     std::string cur = "[" + err->_coro_id + "]" + 
                       "[" + std::string(err->_file) + ":" + std::to_string(err->_line) + "]" + 
                       "[" + std::string(err->_func) + "]" +
-                      "[" + "errno=" + std::to_string(err->_code) + "]" +
+                      "[" + "err=" + std::to_string(err->_code) + "]" +
                       err->_msg + "\n";
     format.append(cur);
 }

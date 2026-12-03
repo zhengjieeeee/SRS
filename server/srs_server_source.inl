@@ -4,8 +4,7 @@ srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, SrsSharedP
     if constexpr (std::is_same_v<T, SrsLiveSource>) {
         return fetch_or_create(key, source, _rtmp_source);
     } else {
-        return srs_error_new(NOT_FOUND, "",
-                             "SrsSourceManager fetch_or_create unsupported source type, key:%s", key.c_str());
+        return srs_error_new(NOT_FOUND, "unsupported source type, key:%s", key.c_str());
     }
 }
 
