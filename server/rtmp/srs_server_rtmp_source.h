@@ -17,14 +17,14 @@ public:
     SrsMessageQueue();
     ~SrsMessageQueue();
 
-    int      size() const;
+    size_t      size() const;
     uint32_t duration_ms() const;
     bool     empty() const;
 
-    void set_queue_size(int queue_ms);
+    void set_max_queue_size(size_t size);
 
     srs_error_t enqueue(SrsMediaPacket* msg);
-    srs_error_t dump_packets(std::vector<SrsMediaPacket*>& msgs, int max_count);
+    srs_error_t dump_packets(std::vector<SrsMediaPacket*>& msgs, size_t max_count);
     void        clear();
 
 private:
@@ -33,9 +33,9 @@ private:
 
 private:
     std::vector<SrsMediaPacket*> _msgs;
-    int                          _queue_size_ms;
-    uint32_t                     _start_time;
-    uint32_t                     _end_time;
+    size_t                       _max_queue_size;
+    uint32_t                     _av_start_time;
+    uint32_t                     _av_end_time;
 };
 
 class SrsLiveConsumer
@@ -82,6 +82,8 @@ public:
     srs_error_t on_publish(const std::string& source_id);
     void        on_unpublish();
 
+    std::string source_id() const { return _source_id; }
+    
 private:
     std::string                                _source_id;
     bool                                       _can_publish;

@@ -506,6 +506,7 @@ srs_error_t SrsProtocol::on_recv_message(SrsRtmpCommonMessage* pkt)
     return err;
 }
 
+// todo
 srs_error_t SrsProtocol::response_acknowledgement_message()
 {
     srs_error_t err = SRS_SUCCESS;
@@ -564,6 +565,13 @@ srs_error_t SrsRtmpServer::simple_hand_shake()
     }
 
     _hand_shake.reset();
+
+    return err;
+}
+
+srs_error_t SrsRtmpServer::identify_client(SrsRtmpConnType& type)
+{
+    srs_error_t err = SRS_SUCCESS;
 
     return err;
 }

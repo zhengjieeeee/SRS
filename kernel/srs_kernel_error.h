@@ -9,12 +9,14 @@ enum SrsErrorCode
     VALID_PTR,
     STOP,
     EMPTY,
+    FULL,
     NOT_INIT,
     PARSE_FAILED,
     STATE_ERROR,
     EXISTS,
     START_FAILED,
     NOT_FOUND,
+    ENQUEUE_FAILED,
 
     // Coroutine
     COROUTINE_START_FAILED = 100,

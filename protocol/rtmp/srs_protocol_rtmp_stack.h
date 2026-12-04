@@ -13,6 +13,13 @@
 #define RTMP_FMT_TYPE1 1
 #define RTMP_FMT_TYPE2 2
 
+enum class SrsRtmpConnType
+{
+    Unknown,
+    Play,
+    Publish,
+};
+
 class SrsRtmpCommand
 {
 public:
@@ -89,8 +96,6 @@ private:
     srs_error_t on_recv_message(SrsRtmpCommonMessage* pkt);
 
     srs_error_t response_acknowledgement_message();
-    
-private:
 
 private:
     struct AckWindowSize
@@ -121,6 +126,8 @@ public:
 
     srs_error_t simple_hand_shake();
 
+    srs_error_t identify_client(SrsRtmpConnType& type);
+    
     srs_error_t recv_message(SrsRtmpCommonMessage** pkt);
     
 private:

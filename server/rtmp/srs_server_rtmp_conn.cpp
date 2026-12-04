@@ -3,7 +3,8 @@
 #include "srs_server_rtmp_conn.h"
 
 SrsRtmpConn::SrsRtmpConn(std::shared_ptr<ISrsProtocolReadWriter> io)
-    : _id(generate_id(4))
+    : _io(io)
+    , _id(generate_id(4))
     , _coro(nullptr)
     , _rtmp(std::make_unique<SrsRtmpServer>(io))
     , _msg_count(0)
@@ -39,14 +40,32 @@ void SrsRtmpConn::loop()
 {
     srs_error_t err = SRS_SUCCESS;
 
-    err = _rtmp->simple_hand_shake();
-    if (err != SRS_SUCCESS) {
-        LOG_TRACE_PROTOCOL("simple handshake failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+    if ((err = _rtmp->simple_hand_shake()) != SRS_SUCCESS) {
+        LOG_ERROR_PROTOCOL("simple handshake failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
         return;
     }
 
-    LOG_TRACE_PROTOCOL("start, coro id:%s", _coro->get_id().c_str());
-    
+    SrsRtmpConnType type = SrsRtmpConnType::Unknown;
+    if ((err = _rtmp->identify_client(type)) != SRS_SUCCESS) {
+        LOG_ERROR_PROTOCOL("identify client failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        return;
+    }
+
+    if (type == SrsRtmpConnType::Publish) {
+        publish_loop();
+    } else if (type == SrsRtmpConnType::Play) {
+        play_loop();
+    } else {
+        LOG_ERROR_PROTOCOL("unknown client type, coro id:%s", _coro->get_id().c_str());
+    }
+}
+
+void SrsRtmpConn::publish_loop()
+{
+    LOG_TRACE_PROTOCOL("start publish loop, coro id:%s", _coro->get_id().c_str());
+
+    srs_error_t err = SRS_SUCCESS;
+
     while (true) {
         if ((err = _coro->pull()) != SRS_SUCCESS) {
             LOG_TRACE_PROTOCOL("interrupt, coro id:%s, desc:%s",
@@ -70,7 +89,34 @@ void SrsRtmpConn::loop()
         delete pkt;
     }
 
-    LOG_TRACE_PROTOCOL("stop, coro id:%s", _coro->get_id().c_str());
+    LOG_DEBUG_PROTOCOL("publish loop finished, coro id:%s", _coro->get_id().c_str());
+}
+
+void SrsRtmpConn::play_loop()
+{
+    LOG_TRACE_PROTOCOL("start play loop, coro id:%s", _coro->get_id().c_str());
+
+    srs_error_t err = SRS_SUCCESS;
+    
+    std::vector<SrsMediaPacket*> msgs;
+
+    while (true) {
+        if ((err = _coro->pull()) != SRS_SUCCESS) {
+            LOG_TRACE_PROTOCOL("interrupt, coro id:%s, desc:%s",
+                               _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            break;
+        }
+
+        if ((err = _consumer->dump_packets(msgs, 15)) != SRS_SUCCESS) {
+            LOG_ERROR_PROTOCOL("dump packets failed, coro id:%s, desc:%s",
+                               _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            break;
+        }
+
+        // todo
+    }
+
+    LOG_DEBUG_PROTOCOL("play loop finished, coro id:%s", _coro->get_id().c_str());
 }
 
 srs_error_t SrsRtmpConn::start()
@@ -112,6 +158,7 @@ srs_error_t SrsRtmpConn::consume(SrsRtmpCommonMessage* pkt)
     return err;
 }
 
+// todo
 srs_error_t SrsRtmpConn::handle_message(SrsRtmpCommonMessage* pkt)
 {
     srs_error_t err = SRS_SUCCESS;
