@@ -569,7 +569,7 @@ srs_error_t SrsRtmpServer::simple_hand_shake()
     return err;
 }
 
-srs_error_t SrsRtmpServer::identify_client(SrsRtmpConnType& type)
+srs_error_t SrsRtmpServer::identify_client(SrsRtmpConnType& type, std::string& stream_key, int& stream_id)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -579,4 +579,30 @@ srs_error_t SrsRtmpServer::identify_client(SrsRtmpConnType& type)
 srs_error_t SrsRtmpServer::recv_message(SrsRtmpCommonMessage** pkt)
 {
     return _protocol->recv_message(pkt);
+}
+
+srs_error_t SrsRtmpServer::send_and_free_messages(const std::vector<SrsMediaPacket*>& msgs, int stream_id)
+{
+    srs_error_t err = SRS_SUCCESS;
+
+    for (auto msg : msgs) {
+        if (!msg) continue;
+        msg->_stream_id = stream_id;
+    }
+
+
+    if ((err = do_send_and_free_messages(msgs)) != SRS_SUCCESS) {
+        return srs_error_wrap(err, RTMP_ENCODE_ERROR, "send and free messages failed");
+    }
+
+    return err;
+}
+
+// todo
+srs_error_t SrsRtmpServer::do_send_and_free_messages(const std::vector<SrsMediaPacket*>& msgs)
+{
+    srs_error_t err = SRS_SUCCESS;
+
+
+    return err;
 }

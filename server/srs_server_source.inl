@@ -1,5 +1,5 @@
 template<typename T>
-srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, SrsSharedPtr<T>& source)
+srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, std::shared_ptr<T>& source)
 {
     if constexpr (std::is_same_v<T, SrsLiveSource>) {
         return fetch_or_create(key, source, _rtmp_source);
@@ -9,17 +9,17 @@ srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, SrsSharedP
 }
 
 template<typename T>
-SrsSharedPtr<T> SrsSourceManager::fetch(const std::string& key)
+std::shared_ptr<T> SrsSourceManager::fetch(const std::string& key)
 {
     if constexpr (std::is_same_v<T, SrsLiveSource>) {
         return fetch(key, _rtmp_source);
     } else {
-        return SrsSharedPtr<T>();
+        return std::shared_ptr<T>();
     }
 }
 
 template<typename T>
-srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, SrsSharedPtr<T>& source, std::map<std::string, SrsSharedPtr<T>>& pool)
+srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, std::shared_ptr<T>& source, std::map<std::string, std::shared_ptr<T>>& pool)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -29,18 +29,18 @@ srs_error_t SrsSourceManager::fetch_or_create(const std::string& key, SrsSharedP
         return err;
     }
 
-    source = SrsSharedPtr<T>(new T());
+    source = std::shared_ptr<T>(new T());
     pool[key] = source;
 
     return err;
 }
 
 template<typename T>
-SrsSharedPtr<T> SrsSourceManager::fetch(const std::string& key, std::map<std::string, SrsSharedPtr<T>>& pool)
+std::shared_ptr<T> SrsSourceManager::fetch(const std::string& key, std::map<std::string, std::shared_ptr<T>>& pool)
 {
     auto it = pool.find(key);
     if (it == pool.end()) {
-        return SrsSharedPtr<T>();
+        return std::shared_ptr<T>();
     }
 
     return it->second;

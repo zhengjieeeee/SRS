@@ -76,7 +76,7 @@ public:
     srs_error_t on_metadata(SrsMediaPacket* msg);
 
     // Player side.
-    srs_error_t create_consumer(SrsSharedPtr<SrsLiveConsumer>& consumer);
+    srs_error_t create_consumer(std::shared_ptr<SrsLiveConsumer>& consumer);
     void        remove_consumer(SrsLiveConsumer* consumer);
 
     srs_error_t on_publish(const std::string& source_id);
@@ -88,6 +88,6 @@ private:
     std::string                                _source_id;
     bool                                       _can_publish;
     uint64_t                                   _idle_at;
-    std::vector<SrsSharedPtr<SrsLiveConsumer>> _consumers;
+    std::vector<std::shared_ptr<SrsLiveConsumer>> _consumers;
     std::vector<SrsMediaPacket*>               _gop_cache;
 };

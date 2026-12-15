@@ -36,13 +36,13 @@ private:
     srs_error_t publish_message(SrsRtmpCommonMessage* pkt);
 
 private:
-    std::shared_ptr<ISrsProtocolReadWriter> _io;
     std::string                             _id;
     std::unique_ptr<SrsCoroutine>           _coro;
     std::unique_ptr<SrsRtmpServer>          _rtmp;
-    std::unique_ptr<SrsLiveConsumer>        _consumer;
+    std::shared_ptr<SrsLiveConsumer>        _consumer;
     std::shared_ptr<SrsLiveSource>          _source;
 
+    int                                     _stream_id;
     int64_t                                 _msg_count;
     int64_t                                 _video_count;
     int64_t                                 _audio_count;

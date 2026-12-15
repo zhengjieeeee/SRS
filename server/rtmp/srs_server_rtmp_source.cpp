@@ -423,9 +423,9 @@ srs_error_t SrsLiveSource::on_metadata(SrsMediaPacket* msg)
     return SRS_SUCCESS;
 }
 
-srs_error_t SrsLiveSource::create_consumer(SrsSharedPtr<SrsLiveConsumer>& consumer)
+srs_error_t SrsLiveSource::create_consumer(std::shared_ptr<SrsLiveConsumer>& consumer)
 {
-    SrsSharedPtr<SrsLiveConsumer> created(new SrsLiveConsumer(this));
+    std::shared_ptr<SrsLiveConsumer> created(new SrsLiveConsumer(this));
 
     for (SrsMediaPacket* msg : _gop_cache) {
         srs_error_t err = created->enqueue(msg);

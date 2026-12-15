@@ -126,10 +126,15 @@ public:
 
     srs_error_t simple_hand_shake();
 
-    srs_error_t identify_client(SrsRtmpConnType& type);
+    srs_error_t identify_client(SrsRtmpConnType& type, std::string& stream_key, int& stream_id);
     
     srs_error_t recv_message(SrsRtmpCommonMessage** pkt);
     
+    srs_error_t send_and_free_messages(const std::vector<SrsMediaPacket*>& msgs, int stream_id);
+
+private:
+    srs_error_t do_send_and_free_messages(const std::vector<SrsMediaPacket*>& msgs);
+
 private:
     std::shared_ptr<ISrsProtocolReadWriter> _io;
     std::unique_ptr<SrsRtmpHandshakeBytes> _hand_shake;

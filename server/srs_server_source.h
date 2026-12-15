@@ -30,20 +30,20 @@ public:
     void gc();
 
     template<typename T>
-    srs_error_t fetch_or_create(const std::string& key, SrsSharedPtr<T>& source);
+    srs_error_t fetch_or_create(const std::string& key, std::shared_ptr<T>& source);
 
     template<typename T>
-    SrsSharedPtr<T> fetch(const std::string& key);
+    std::shared_ptr<T> fetch(const std::string& key);
 
 private:
     template<typename T>
-    srs_error_t fetch_or_create(const std::string& key, SrsSharedPtr<T>& source, std::map<std::string, SrsSharedPtr<T>>& pool);
+    srs_error_t fetch_or_create(const std::string& key, std::shared_ptr<T>& source, std::map<std::string, std::shared_ptr<T>>& pool);
 
     template<typename T>
-    SrsSharedPtr<T> fetch(const std::string& key, std::map<std::string, SrsSharedPtr<T>>& pool);
+    std::shared_ptr<T> fetch(const std::string& key, std::map<std::string, std::shared_ptr<T>>& pool);
     
 private:
-    std::map<std::string, SrsSharedPtr<SrsLiveSource>> _rtmp_source;
+    std::map<std::string, std::shared_ptr<SrsLiveSource>> _rtmp_source;
 };
 
 #include "srs_server_source.inl"

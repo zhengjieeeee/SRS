@@ -1,12 +1,14 @@
+#include <cinttypes>
+
 #include "srs_core_util.h"
 #include "srs_protocol_log.h"
 #include "srs_server_rtmp_conn.h"
 
 SrsRtmpConn::SrsRtmpConn(std::shared_ptr<ISrsProtocolReadWriter> io)
-    : _io(io)
-    , _id(generate_id(4))
+    : _id(generate_id(4))
     , _coro(nullptr)
     , _rtmp(std::make_unique<SrsRtmpServer>(io))
+    , _stream_id(0)
     , _msg_count(0)
     , _video_count(0)
     , _audio_count(0)
@@ -46,8 +48,19 @@ void SrsRtmpConn::loop()
     }
 
     SrsRtmpConnType type = SrsRtmpConnType::Unknown;
-    if ((err = _rtmp->identify_client(type)) != SRS_SUCCESS) {
+    std::string stream_key = "";
+    if ((err = _rtmp->identify_client(type, stream_key, _stream_id)) != SRS_SUCCESS) {
         LOG_ERROR_PROTOCOL("identify client failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        return;
+    }
+
+    if (stream_key.empty()) {
+        LOG_ERROR_PROTOCOL("stream key is empty, coro id:%s", _coro->get_id().c_str());
+        return;
+    }
+
+    if ((err = _global_source_manager->fetch_or_create(stream_key, _source)) != SRS_SUCCESS) {
+        LOG_ERROR_PROTOCOL("fetch or create source failed, coro id:%s, stream_key:%s, desc:%s", _coro->get_id().c_str(), stream_key.c_str(), SrsError::desc_all(err).c_str());
         return;
     }
 
@@ -58,11 +71,13 @@ void SrsRtmpConn::loop()
     } else {
         LOG_ERROR_PROTOCOL("unknown client type, coro id:%s", _coro->get_id().c_str());
     }
+
+    LOG_INFO_PROTOCOL("rtmp connection finished, coro id:%s", _coro->get_id().c_str());
 }
 
 void SrsRtmpConn::publish_loop()
 {
-    LOG_TRACE_PROTOCOL("start publish loop, coro id:%s", _coro->get_id().c_str());
+    LOG_INFO_PROTOCOL("start publish loop, coro id:%s", _coro->get_id().c_str());
 
     srs_error_t err = SRS_SUCCESS;
 
@@ -94,11 +109,15 @@ void SrsRtmpConn::publish_loop()
 
 void SrsRtmpConn::play_loop()
 {
-    LOG_TRACE_PROTOCOL("start play loop, coro id:%s", _coro->get_id().c_str());
+    LOG_INFO_PROTOCOL("start play loop, coro id:%s", _coro->get_id().c_str());
 
     srs_error_t err = SRS_SUCCESS;
-    
+
     std::vector<SrsMediaPacket*> msgs;
+    if ((err = _source->create_consumer(_consumer)) != SRS_SUCCESS) {
+        LOG_ERROR_PROTOCOL("create consumer failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        return;
+    }
 
     while (true) {
         if ((err = _coro->pull()) != SRS_SUCCESS) {
@@ -113,7 +132,15 @@ void SrsRtmpConn::play_loop()
             break;
         }
 
-        // todo
+        if (msgs.empty()) {
+
+        }
+
+        if ((err = _rtmp->send_and_free_messages(msgs, _stream_id)) != SRS_SUCCESS) {
+            LOG_ERROR_PROTOCOL("send messages failed, coro id:%s, desc:%s",
+                               _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            break;
+        }
     }
 
     LOG_DEBUG_PROTOCOL("play loop finished, coro id:%s", _coro->get_id().c_str());
@@ -141,8 +168,8 @@ srs_error_t SrsRtmpConn::consume(SrsRtmpCommonMessage* pkt)
         _audio_count++;
     }
 
-    LOG_DEBUG_PROTOCOL("consume message, type=%d, size=%d, payload_length=%d, timestamp=%" PRId64 ", 
-                        msg_count=%" PRId64 ", video_count=%" PRId64 ", audio_count=%" PRId64,
+    LOG_DEBUG_PROTOCOL("consume message, type=%d, size=%d, payload_length=%d, timestamp=%" PRId64
+                       ", msg_count=%" PRId64 ", video_count=%" PRId64 ", audio_count=%" PRId64,
         pkt->_header._message_type, pkt->size(), pkt->_header._payload_length, pkt->_header._timestamp,
         ++_msg_count, _video_count, _audio_count);
 
