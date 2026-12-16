@@ -51,7 +51,7 @@ public:
     static SrsError* copy(SrsError* err);
     
     int _code = -1;
-    std::string _coro_id = "";
+    std::string _coro_id = "NULL";
     SrsError* _wrapped = nullptr;
     std::string _msg = "";
     const char* _file = nullptr;

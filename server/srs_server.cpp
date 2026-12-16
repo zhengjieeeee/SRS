@@ -1,11 +1,12 @@
 #include <unordered_map>
 
-#include "rtmp/srs_server_rtmp_conn.h"
 #include "srs_core_config.h"
 #include "srs_core_util.h"
 #include "srs_kernel_resource.h"
 #include "srs_server.h"
 #include "srs_server_log.h"
+#include "rtmp/srs_server_rtmp_conn.h"
+#include "http/srs_server_http_conn.h"
 
 SrsServer::SrsServer()
     : _quit(false)
@@ -15,12 +16,6 @@ SrsServer::SrsServer()
 
 SrsServer::~SrsServer()
 {
-    for (auto p : _listeners) {
-        if (p) {
-            delete p;
-            p = nullptr;
-        }
-    }
 }
 
 void SrsServer::loop()
@@ -57,7 +52,7 @@ void SrsServer::init_listeners()
         listener->set_endpoint(_global_config_manager->get(name + ".ip", "0,0,0,0"),
                                _global_config_manager->get(name + ".port", -1));
 
-        _listeners.push_back(listener);
+        _listeners.push_back(std::unique_ptr<ISrsIpListener>(listener));
     }
 }
 
@@ -137,7 +132,7 @@ srs_error_t SrsServer::listen()
     }
 
 
-    for (auto listener : _listeners) {
+    for (auto& listener : _listeners) {
         err = listener->listen();
         if (err != SRS_SUCCESS) {
             LOG_ERROR_SERVER("start listener failed, desc:%s", SrsError::desc_all(err).c_str());
@@ -150,7 +145,7 @@ srs_error_t SrsServer::listen()
 
 void SrsServer::close_listeners()
 {
-    for (auto listener : _listeners) {
+    for (auto& listener : _listeners) {
         listener->close();
     }
 }
@@ -159,21 +154,27 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
 {
     srs_error_t err = SRS_SUCCESS;
 
-    if (listener->name() == "rtmp")
-    {
-        std::shared_ptr<ISrsProtocolReadWriter> io = std::make_shared<SrsSocket>(fd);
-        SrsRtmpConn* conn = new SrsRtmpConn(io);
-        
-        bool exists = false;
-        _global_resource_manager->add(conn, &exists);
-        if (exists) {
-            return srs_error_new(EXISTS, "RTMP connection already exists, fd:%d", fd);
-        }
+    std::shared_ptr<ISrsProtocolReadWriter> io = std::make_shared<SrsSocket>(fd);
 
-        err = conn->start();
-        if (err != SRS_SUCCESS) {
-            return srs_error_wrap(err, START_FAILED, "start RTMP connection failed, fd:%d", fd);
-        }
+    ISrsConn* conn = nullptr;
+    
+    if (listener->name() == "rtmp") {
+        conn = new SrsRtmpConn(io);
+
+    } else if (listener->name() == "http") {
+        conn = new SrsHttpConn(io);
+
+    }
+
+    bool exists = false;
+    _global_resource_manager->add(conn, &exists);
+    if (exists) {
+        return srs_error_new(EXISTS, "connection already exists, listener:%s, fd:%d", listener->name().c_str(), fd);
+    }
+
+    if ((err = conn->start()) != SRS_SUCCESS) {
+        _global_resource_manager->remove(conn);
+        return srs_error_wrap(err, START_FAILED, "start connection failed, listener:%s, fd:%d", listener->name().c_str(), fd);
     }
 
     return err;

@@ -26,10 +26,14 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/protocol
     ${CMAKE_SOURCE_DIR}/server
     ${CMAKE_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/3rdparty/St_Coroutine/inc
+    ${CMAKE_SOURCE_DIR}/3rdparty/llhttp/include
+    ${CMAKE_SOURCE_DIR}/3rdparty/tomlplusplus/include/toml++
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/3rdparty/St_Coroutine/lib/libcoroutine.so
+    ${CMAKE_SOURCE_DIR}/3rdparty/llhttp/lib/libllhttp.so
 )
 
 target_compile_options(${PROJECT_NAME} PRIVATE
@@ -43,5 +47,5 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_DIRECTORY}
-    BUILD_RPATH ${CMAKE_SOURCE_DIR}/3rdparty/St_Coroutine/lib
+    BUILD_RPATH "${CMAKE_SOURCE_DIR}/3rdparty/St_Coroutine/lib;${CMAKE_SOURCE_DIR}/3rdparty/llhttp/lib"
 )

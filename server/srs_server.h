@@ -36,8 +36,8 @@ private:
     ISrsIpListener* str_to_listener(const std::string& name);
 
 private:
-    std::unique_ptr<SrsCoroutine>           _coro;
-    std::vector<ISrsIpListener*>            _listeners;
-    bool                                    _quit;
-    bool                                    _init;
+    std::unique_ptr<SrsCoroutine>                   _coro;
+    std::vector<std::unique_ptr<ISrsIpListener>>    _listeners;
+    bool                                            _quit;
+    bool                                            _init;
 };

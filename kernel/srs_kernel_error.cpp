@@ -90,7 +90,7 @@ std::string SrsError::desc_all(SrsError* err)
         return "NULL";
     }
 
-    std::string desc_all;
+    std::string desc_all = "\n";
     srs_error_t cur_err = err;
     while (cur_err != nullptr) {
         format(cur_err, desc_all);

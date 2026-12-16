@@ -527,7 +527,6 @@ srs_error_t SrsProtocol::response_acknowledgement_message()
     }
     _in_ack_size._sequence_number = sequence_number;
 
-    
     return err;
 }
 
@@ -589,7 +588,6 @@ srs_error_t SrsRtmpServer::send_and_free_messages(const std::vector<SrsMediaPack
         if (!msg) continue;
         msg->_stream_id = stream_id;
     }
-
 
     if ((err = do_send_and_free_messages(msgs)) != SRS_SUCCESS) {
         return srs_error_wrap(err, RTMP_ENCODE_ERROR, "send and free messages failed");

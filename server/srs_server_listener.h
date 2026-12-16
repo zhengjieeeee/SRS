@@ -3,6 +3,8 @@
 #include <memory>
 #include <sys/socket.h>
 
+#include "3rdparty/llhttp/include/llhttp.h"
+
 #include "kernel/srs_kernel_error.h"
 #include "kernel/srs_kernel_st.h"
 #include "kernel/srs_kernel_buffer.h"
@@ -23,7 +25,7 @@ public:
     ISrsIpListener() = default;
     virtual ~ISrsIpListener() = default;
 
-    virtual void set_endpoint(const std::string& ip, int port) = 0;
+    virtual void set_endpoint(const std::string& ip, uint16_t port) = 0;
     virtual void close() = 0;
 };
 
@@ -47,7 +49,7 @@ public:
     // ISrsIpListener
     srs_error_t listen() override;
 
-    void set_endpoint(const std::string& ip, int port) override;
+    void set_endpoint(const std::string& ip, uint16_t port) override;
 
     void close() override;
 
@@ -58,7 +60,7 @@ public:
 
     void stop(const std::string& reason) override;
 
-private:
+protected:
     int _listen_fd;
     std::string _ip;
     uint16_t _port; 
@@ -76,7 +78,7 @@ public:
     // ISrsIpListener
     srs_error_t listen() override;
 
-    void set_endpoint(const std::string& ip, int port) override;
+    void set_endpoint(const std::string& ip, uint16_t port) override;
 
     void close() override;
 
@@ -90,10 +92,16 @@ public:
 private:
     int _listen_fd;
     std::string _ip;
-    int _port;
+    uint16_t _port;
     std::string _name;
 
     std::shared_ptr<ISrsUdpHandler> _handler;
     std::unique_ptr<SrsCoroutine> _coro;
     SrsBuffer _buf;
+};
+
+class SrsHttpListener : public SrsTcpListener
+{
+public:
+    SrsHttpListener(const std::string& name, std::shared_ptr<ISrsTcpHandler> handler);
 };

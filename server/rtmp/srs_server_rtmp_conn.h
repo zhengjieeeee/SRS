@@ -2,19 +2,18 @@
 
 #include <memory>
 
-#include "srs_kernel_resource.h"
-#include "srs_kernel_st.h"
 #include "srs_protocol_socket.h"
+#include "srs_server_conn.h"
 #include "srs_server_source.h"
 #include "rtmp/srs_protocol_rtmp_stack.h"
 
-class SrsRtmpConn : public ISrsCoroutineHandler, public ISrsResource
+class SrsRtmpConn : public ISrsConn
 {
 public:
     SrsRtmpConn(std::shared_ptr<ISrsProtocolReadWriter> io);
     ~SrsRtmpConn();
 
-    srs_error_t start();
+    srs_error_t start() override;
 
     // ISrsCoroutineHandler
     void stop(const std::string& reason) override;

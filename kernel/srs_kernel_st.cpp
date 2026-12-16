@@ -9,12 +9,12 @@ std::string srs_get_current_coro_id()
 {
     St_Coroutine::Scheduler* scheduler = St_Coroutine::Scheduler::get();
     if (!scheduler) {
-        return "";
+        return "NULL";
     }
 
     St_Coroutine::Coroutine* coro = scheduler->get_current_coro();
     if (!coro) {
-        return "";
+        return "NULL";
     }
 
     return coro->get_id();

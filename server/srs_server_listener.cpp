@@ -151,7 +151,7 @@ srs_error_t SrsTcpListener::listen()
     return err;
 }
 
-void SrsTcpListener::set_endpoint(const std::string& ip, int port)
+void SrsTcpListener::set_endpoint(const std::string& ip, uint16_t port)
 {
     _ip = ip;
     _port = port;
@@ -311,7 +311,7 @@ srs_error_t SrsUdpListener::listen()
     return err;
 }
 
-void SrsUdpListener::set_endpoint(const std::string& ip, int port)
+void SrsUdpListener::set_endpoint(const std::string& ip, uint16_t port)
 {
     _ip = ip;
     _port = port;
@@ -330,4 +330,9 @@ void SrsUdpListener::close()
 std::string SrsUdpListener::name()
 {
     return _name;
+}
+
+SrsHttpListener::SrsHttpListener(const std::string& name, std::shared_ptr<ISrsTcpHandler> handler)
+    : SrsTcpListener(name, handler)
+{
 }
