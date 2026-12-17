@@ -1,51 +1,94 @@
 #pragma once
 
+#include <stdint.h>
 #include <memory>
-#include <map>
 #include <string>
-#include <type_traits>
+#include <vector>
 
 #include "srs_core_memory.h"
 #include "srs_kernel_error.h"
+#include "srs_kernel_packet.h"
+#include "srs_protocol_socket.h"
 
-class ISrsSource
+class SrsLiveSource;
+
+class SrsMessageQueue
 {
 public:
-    virtual ~ISrsSource() = default;
-    virtual bool expired() = 0;
-};
+    SrsMessageQueue();
+    ~SrsMessageQueue();
 
-#include "rtmp/srs_server_rtmp_source.h"
+    size_t      size() const;
+    uint32_t duration_ms() const;
+    bool     empty() const;
 
-class SrsSourceManager
-{
-public:
-    SrsSourceManager() = default;
-    ~SrsSourceManager() = default;
+    void set_max_queue_size(size_t size);
 
-    srs_error_t init();
-    void dispose();
-
-    // Periodically recycle sources that have no consumers, triggered every second by SrsServer's cycle.
-    void gc();
-
-    template<typename T>
-    srs_error_t fetch_or_create(const std::string& key, std::shared_ptr<T>& source);
-
-    template<typename T>
-    std::shared_ptr<T> fetch(const std::string& key);
+    srs_error_t enqueue(SrsMediaPacket* msg);
+    srs_error_t dump_packets(std::vector<SrsMediaPacket*>& msgs, size_t max_count);
+    void        clear();
 
 private:
-    template<typename T>
-    srs_error_t fetch_or_create(const std::string& key, std::shared_ptr<T>& source, std::map<std::string, std::shared_ptr<T>>& pool);
+    void shrink();
+    void free_msgs();
 
-    template<typename T>
-    std::shared_ptr<T> fetch(const std::string& key, std::map<std::string, std::shared_ptr<T>>& pool);
+private:
+    std::vector<SrsMediaPacket*> _msgs;
+    size_t                       _max_queue_size;
+    uint32_t                     _av_start_time;
+    uint32_t                     _av_end_time;
+};
+
+class SrsLiveConsumer
+{
+public:
+    SrsLiveConsumer(SrsLiveSource* source);
+    ~SrsLiveConsumer();
+
+    srs_error_t enqueue(SrsMediaPacket* msg);
+
+    srs_error_t dump_packets(std::vector<SrsMediaPacket*>& msgs, int max_count);
+
+    void on_play_client_pause(bool is_pause);
+
+private:
+    void correct_jitter(SrsMediaPacket* msg);
+
+private:
+    SrsLiveSource*  _source;
+    SrsMessageQueue _queue;
+    bool            _paused;
+
+    uint32_t        _last_pkt_time;
+    uint32_t        _last_pkt_correct_time;
+};
+
+class SrsLiveSource
+{
+public:
+    SrsLiveSource();
+    ~SrsLiveSource();
+
+    bool expired();
+
+    // Publisher side.
+    srs_error_t on_audio(SrsMediaPacket* msg);
+    srs_error_t on_video(SrsMediaPacket* msg, bool is_sequence_header);
+    srs_error_t on_metadata(SrsMediaPacket* msg);
+
+    // Player side.
+    srs_error_t create_consumer(std::shared_ptr<SrsLiveConsumer>& consumer);
+    void        remove_consumer(SrsLiveConsumer* consumer);
+
+    srs_error_t on_publish(const std::string& source_id);
+    void        on_unpublish();
+
+    std::string source_id() const { return _source_id; }
     
 private:
-    std::map<std::string, std::shared_ptr<SrsLiveSource>> _rtmp_source;
+    std::string                                _source_id;
+    bool                                       _can_publish;
+    uint64_t                                   _idle_at;
+    std::vector<std::shared_ptr<SrsLiveConsumer>> _consumers;
+    std::vector<SrsMediaPacket*>               _gop_cache;
 };
-
-#include "srs_server_source.inl"
-
-extern std::shared_ptr<SrsSourceManager> _global_source_manager;

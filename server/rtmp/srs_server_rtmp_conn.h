@@ -4,7 +4,7 @@
 
 #include "srs_protocol_socket.h"
 #include "srs_server_conn.h"
-#include "srs_server_source.h"
+#include "srs_server_source_manager.h"
 #include "rtmp/srs_protocol_rtmp_stack.h"
 
 class SrsRtmpConn : public ISrsConn

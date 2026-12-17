@@ -527,6 +527,7 @@ srs_error_t SrsProtocol::response_acknowledgement_message()
     }
     _in_ack_size._sequence_number = sequence_number;
 
+
     return err;
 }
 

@@ -30,6 +30,8 @@ ISrsIpListener* SrsServer::str_to_listener(const std::string& name)
 {
     if (name == "rtmp") {
         return new SrsTcpListener(name, shared_from_this());
+    } else if (name == "http") {
+        return new SrsHttpListener(name, shared_from_this());
     }
 
     return nullptr;
@@ -160,10 +162,8 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
     
     if (listener->name() == "rtmp") {
         conn = new SrsRtmpConn(io);
-
     } else if (listener->name() == "http") {
         conn = new SrsHttpConn(io);
-
     }
 
     bool exists = false;
