@@ -8,7 +8,7 @@
 class SrsHttpFlvHandler : public ISrsHttpHandler
 {
 public:
-    SrsHttpFlvHandler(std::shared_ptr<ISrsProtocolReadWriter> io);
+    SrsHttpFlvHandler(std::shared_ptr<ISrsProtocolWriter> io);
     ~SrsHttpFlvHandler();
 
     srs_error_t on_request(const SrsHttpRequest* request) override;

@@ -48,8 +48,6 @@ const std::string& SrsHttpConn::desc()
 
 void SrsHttpConn::loop()
 {
-    LOG_TRACE_SERVER("start loop, coro id:%s", _coro->get_id().c_str());
-
     srs_error_t err = SRS_SUCCESS;
 
     _parser = std::make_unique<SrsHttpParser>(_io);
@@ -64,12 +62,21 @@ void SrsHttpConn::loop()
 
     if (type == SrsHttpConnType::FLV) {
         _handler = std::make_unique<SrsHttpFlvHandler>(_io);
+        flv_loop(request);
     } else if (type == SrsHttpConnType::HLS) {
         _handler = std::make_unique<SrsHlsHandler>(_io);
+        hls_loop(request);
     } else {
         LOG_ERROR_SERVER("unknown http type, coro id:%s", _coro->get_id().c_str());
         return;
     }
+}
+
+void SrsHttpConn::flv_loop(SrsHttpRequest* request)
+{
+    LOG_TRACE_SERVER("start flv loop, coro id:%s", _coro->get_id().c_str());
+
+    srs_error_t err = SRS_SUCCESS;
 
     if ((err = _handler->on_request(request)) != SRS_SUCCESS) {
         LOG_ERROR_SERVER("http handler on_request failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
@@ -78,26 +85,41 @@ void SrsHttpConn::loop()
 
     delete request;
 
-    // todo loop分类
+    while (true)
+    {
+
+    }
+    
+    LOG_TRACE_SERVER("flv loop finished, coro id:%s", _coro->get_id().c_str());
+}
+
+void SrsHttpConn::hls_loop(SrsHttpRequest* request)
+{
+    LOG_TRACE_SERVER("start hls loop, coro id:%s", _coro->get_id().c_str());
+
+    srs_error_t err = SRS_SUCCESS;
+
     while (true) {
         if ((err = _coro->pull()) != SRS_SUCCESS) {
-            LOG_TRACE_SERVER("interrupt, coro id:%s, desc:%s",
-                    _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            delete request;
             break;
         }
 
-        if ((err = _parser->recv_request(&request)) != SRS_SUCCESS) {
-            LOG_ERROR_SERVER("http parse recv failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
-            return;
-        }
-
         if ((err = _handler->on_request(request)) != SRS_SUCCESS) {
-            LOG_ERROR_SERVER("http handler on_request failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
-            return;
+            delete request;
+            LOG_ERROR_SERVER("");
+            break;
         }
 
         delete request;
+        request = nullptr;
+
+        if ((err = _parser->recv_request(&request)) != SRS_SUCCESS) {
+            delete request;
+            LOG_ERROR_SERVER("");
+            break;
+        }
     }
 
-    LOG_TRACE_SERVER("loop finished, coro id:%s", _coro->get_id().c_str());
+    LOG_TRACE_SERVER("hls loop finished, coro id:%s", _coro->get_id().c_str());
 }

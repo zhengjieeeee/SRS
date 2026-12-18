@@ -2,8 +2,8 @@
 
 #include <utility>
 
-SrsHlsHandler::SrsHlsHandler(std::shared_ptr<ISrsProtocolReadWriter> io)
-    : ISrsHttpHandler(std::move(io))
+SrsHlsHandler::SrsHlsHandler(std::shared_ptr<ISrsProtocolWriter> io)
+    : ISrsHttpHandler(io)
 {
 }
 

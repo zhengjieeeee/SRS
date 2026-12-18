@@ -12,11 +12,17 @@ public:
     SrsStream(size_t size);
     ~SrsStream() = default;
 
-    srs_error_t recv(ISrsProtocolReader* io, int size);
+    srs_error_t recv(ISrsProtocolReader* io, size_t size);
+
+    size_t readable_bytes() const;
+    const char* begin_read() const;
+    void retrieve(size_t size);
 
     bool  read_1byte(char& data);
-    char* read_slice(int size);
+    char* read_slice(size_t size);
 
+    size_t capacity();
+    
 private:
     std::unique_ptr<SrsBuffer> _buffer;
 };

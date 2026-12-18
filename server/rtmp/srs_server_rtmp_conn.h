@@ -26,21 +26,21 @@ public:
 private:
     // ISrsCoroutineHandler
     void loop() override;
-    void publish_loop();
+    void recv_loop(SrsCoroutine* coro);
     void play_loop();
 
     // SrsRtmpConn
-    srs_error_t consume(SrsRtmpCommonMessage* pkt);
-    srs_error_t handle_message(SrsRtmpCommonMessage* pkt);
-    srs_error_t publish_message(SrsRtmpCommonMessage* pkt);
+    srs_error_t handle_message(SrsRtmpCommonMessage* pkt, SrsCoroutine* coro);
 
 private:
     std::string                             _id;
     std::unique_ptr<SrsCoroutine>           _coro;
+    std::unique_ptr<SrsCoroutine>           _recv_coro;
     std::unique_ptr<SrsRtmpServer>          _rtmp;
     std::shared_ptr<SrsLiveConsumer>        _consumer;
     std::shared_ptr<SrsLiveSource>          _source;
 
+    SrsRtmpConnType                         _type;
     int                                     _stream_id;
     int64_t                                 _msg_count;
     int64_t                                 _video_count;

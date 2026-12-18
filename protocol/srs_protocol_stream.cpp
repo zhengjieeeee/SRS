@@ -5,7 +5,7 @@ SrsStream::SrsStream(size_t size)
     _buffer = std::make_unique<SrsBuffer>(size);
 }
 
-srs_error_t SrsStream::recv(ISrsProtocolReader* io, int size)
+srs_error_t SrsStream::recv(ISrsProtocolReader* io, size_t size)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -33,12 +33,27 @@ srs_error_t SrsStream::recv(ISrsProtocolReader* io, int size)
     return err;
 }
 
+size_t SrsStream::readable_bytes() const
+{
+    return _buffer->readable_bytes();
+}
+
+const char* SrsStream::begin_read() const
+{
+    return _buffer->begin_read();
+}
+
+void SrsStream::retrieve(size_t size)
+{
+    _buffer->retrieve(size);
+}
+
 bool SrsStream::read_1byte(char& data)
 {
     return _buffer->read_1byte(data);
 }
 
-char* SrsStream::read_slice(int size)
+char* SrsStream::read_slice(size_t size)
 {
     if (_buffer->readable_bytes() < (size_t)size) {
         return nullptr;
@@ -48,4 +63,9 @@ char* SrsStream::read_slice(int size)
     _buffer->retrieve(size);
 
     return data;
+}
+
+size_t SrsStream::capacity()
+{
+    return _buffer->capacity();
 }

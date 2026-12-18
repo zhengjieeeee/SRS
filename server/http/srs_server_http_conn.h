@@ -23,6 +23,8 @@ public:
 
 private:
     void loop() override;
+    void flv_loop(SrsHttpRequest* request);
+    void hls_loop(SrsHttpRequest* request);
 
 private:
     std::shared_ptr<ISrsProtocolReadWriter> _io;

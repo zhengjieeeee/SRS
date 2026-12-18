@@ -1,9 +1,7 @@
 #include "http/http-flv/srs_protocol_http-flv_handler.h"
 
-#include <utility>
-
-SrsHttpFlvHandler::SrsHttpFlvHandler(std::shared_ptr<ISrsProtocolReadWriter> io)
-    : ISrsHttpHandler(std::move(io))
+SrsHttpFlvHandler::SrsHttpFlvHandler(std::shared_ptr<ISrsProtocolWriter> io)
+    : ISrsHttpHandler(io)
 {
 }
 
