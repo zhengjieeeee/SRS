@@ -12,7 +12,8 @@ public:
     SrsStream(size_t size);
     ~SrsStream() = default;
 
-    srs_error_t recv(ISrsProtocolReader* io, size_t size);
+    srs_error_t recv_fully(ISrsProtocolReader* io, size_t size);
+    srs_error_t recv(ISrsProtocolReader* io, ssize_t* nread);
 
     size_t readable_bytes() const;
     const char* begin_read() const;

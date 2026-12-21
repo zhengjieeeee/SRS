@@ -28,6 +28,7 @@ enum SrsErrorCode
     NET_TIMEOUT,
     NET_CLOSED,
 
+    HTTP_PARSE_FAILED,
     // io
     READ_FAILED,
     READ_FULLY_FAILED,

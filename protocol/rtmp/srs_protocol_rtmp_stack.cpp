@@ -286,7 +286,7 @@ srs_error_t SrsProtocol::read_basic_header(char& fmt, int& cid)
 {
     srs_error_t err = SRS_SUCCESS;
 
-    if ((err = _in_buffer.recv(_io.get(), 1)) != SRS_SUCCESS) {
+    if ((err = _in_buffer.recv_fully(_io.get(), 1)) != SRS_SUCCESS) {
         return srs_error_wrap(err, READ_FAILED, "recv failed");
     }
 
@@ -307,7 +307,7 @@ srs_error_t SrsProtocol::read_basic_header(char& fmt, int& cid)
 
     if (cid == 0) {
         // cid is 0, read 1 more byte to get the real cid, cid = 64 + 1 byte
-        if ((err = _in_buffer.recv(_io.get(), 1)) != SRS_SUCCESS) {
+        if ((err = _in_buffer.recv_fully(_io.get(), 1)) != SRS_SUCCESS) {
             return srs_error_wrap(err, READ_FAILED, "recv cid failed");
         }
 
@@ -319,7 +319,7 @@ srs_error_t SrsProtocol::read_basic_header(char& fmt, int& cid)
         cid = 64 + (uint8_t)cid_low;
     } else {
         // cid is 1, read 2 more bytes to get the real cid, cid = 64 + 2 bytes
-        if ((err = _in_buffer.recv(_io.get(), 2)) != SRS_SUCCESS) {
+        if ((err = _in_buffer.recv_fully(_io.get(), 2)) != SRS_SUCCESS) {
             return srs_error_wrap(err, READ_FAILED, "recv cid failed");
         }
 
@@ -371,7 +371,7 @@ srs_error_t SrsProtocol::read_message_header(SrsRtmpChunkStream* chunk, char fmt
     static char mh_sizes[] = {11, 7, 3, 0};
     int mh_size = mh_sizes[(int)fmt];
 
-    if (mh_size > 0 && (err = _in_buffer.recv(_io.get(), mh_size)) != SRS_SUCCESS) {
+    if (mh_size > 0 && (err = _in_buffer.recv_fully(_io.get(), mh_size)) != SRS_SUCCESS) {
         return srs_error_wrap(err, READ_FAILED, "recv %d bytes failed", mh_size);
     }
 
@@ -423,7 +423,7 @@ srs_error_t SrsProtocol::read_message_header(SrsRtmpChunkStream* chunk, char fmt
     }
 
     if (chunk->_has_extended_timestamp) {
-        if ((err = _in_buffer.recv(_io.get(), 4)) != SRS_SUCCESS) {
+        if ((err = _in_buffer.recv_fully(_io.get(), 4)) != SRS_SUCCESS) {
             return srs_error_wrap(err, READ_FAILED, "recv ext timestamp failed");
         }
 
@@ -476,7 +476,7 @@ srs_error_t SrsProtocol::read_message_payload(SrsRtmpChunkStream* chunk, SrsRtmp
         chunk->_writing_pos = chunk->_msg->payload();
     }
 
-    if ((err = _in_buffer.recv(_io.get(), payload_size)) != SRS_SUCCESS) {
+    if ((err = _in_buffer.recv_fully(_io.get(), payload_size)) != SRS_SUCCESS) {
         return srs_error_wrap(err, READ_FAILED, "recv %d bytes failed", payload_size);
     }
 
