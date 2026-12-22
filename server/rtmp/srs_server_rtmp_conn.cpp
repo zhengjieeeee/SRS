@@ -61,26 +61,33 @@ void SrsRtmpConn::loop()
     srs_error_t err = SRS_SUCCESS;
 
     if ((err = _rtmp->simple_hand_shake()) != SRS_SUCCESS) {
-        LOG_ERROR_SERVER("simple handshake failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        if (SrsError::root_error_code(err) == NET_CLOSED) {
+            LOG_TRACE_SERVER("client closed during simple handshake, coro id:%s", _coro->get_id().c_str());
+        } else {
+            LOG_ERROR_SERVER("simple handshake failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        }
         return;
     }
 
     SrsRtmpConnType type = SrsRtmpConnType::Unknown;
-    std::string stream_key = "";
-    if ((err = _rtmp->identify_client(type, stream_key, _stream_id)) != SRS_SUCCESS) {
-        LOG_ERROR_SERVER("identify client failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+    if ((err = _rtmp->identify_client(type, _stream_key, _stream_id)) != SRS_SUCCESS) {
+        if (SrsError::root_error_code(err) == NET_CLOSED) {
+            LOG_TRACE_SERVER("client closed during identify, coro id:%s", _coro->get_id().c_str());
+        } else {
+            LOG_ERROR_SERVER("identify client failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        }
         return;
     }
 
     _type = type;
 
-    if (stream_key.empty()) {
+    if (_stream_key.empty()) {
         LOG_ERROR_SERVER("stream key is empty, coro id:%s", _coro->get_id().c_str());
         return;
     }
 
-    if ((err = _global_source_manager->fetch_or_create(stream_key, _source)) != SRS_SUCCESS) {
-        LOG_ERROR_SERVER("fetch or create source failed, coro id:%s, stream_key:%s, desc:%s", _coro->get_id().c_str(), stream_key.c_str(), SrsError::desc_all(err).c_str());
+    if ((err = _global_source_manager->fetch_or_create(_stream_key, _source)) != SRS_SUCCESS) {
+        LOG_ERROR_SERVER("fetch or create source failed, coro id:%s, stream_key:%s, desc:%s", _coro->get_id().c_str(), _stream_key.c_str(), SrsError::desc_all(err).c_str());
         return;
     }
 
@@ -118,8 +125,13 @@ void SrsRtmpConn::recv_loop(SrsCoroutine* coro)
 
         SrsRtmpCommonMessage* pkt = nullptr;
         if ((err = _rtmp->recv_message(&pkt)) != SRS_SUCCESS) {
-            LOG_ERROR_SERVER("receive message failed, coro id:%s, desc:%s",
-                               coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            if (SrsError::root_error_code(err) == NET_CLOSED) {
+                coro->stop("client closed");
+                LOG_TRACE_SERVER("client closed during receive, coro id:%s", coro->get_id().c_str());
+            } else {
+                LOG_ERROR_SERVER("receive message failed, coro id:%s, desc:%s",
+                                   coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            }
             if (coro != _coro.get() && _coro->pull() == SRS_SUCCESS) {
                 _coro->stop("receive message failed");
             }
@@ -156,7 +168,7 @@ void SrsRtmpConn::play_loop()
 
     while (true) {
         if ((err = _coro->pull()) != SRS_SUCCESS) {
-            LOG_TRACE_SERVER("interrupt, coro id:%s, desc:%s",
+            LOG_TRACE_SERVER("play loop interrupt, coro id:%s, desc:%s",
                                _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
             break;
         }
@@ -179,10 +191,19 @@ void SrsRtmpConn::play_loop()
         }
 
         if ((err = _rtmp->send_and_free_messages(msgs, _stream_id)) != SRS_SUCCESS) {
-            LOG_ERROR_SERVER("send messages failed, coro id:%s, desc:%s",
-                               _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            if (SrsError::root_error_code(err) == NET_CLOSED) {
+                _coro->stop("client closed");
+                LOG_TRACE_SERVER("client closed during send, coro id:%s", _coro->get_id().c_str());
+            } else {
+                LOG_ERROR_SERVER("send messages failed, coro id:%s, desc:%s",
+                                   _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            }
             break;
         }
+    }
+
+    if (_recv_coro->pull() == SRS_SUCCESS) {
+        _recv_coro->stop("play loop finished");
     }
 
     LOG_DEBUG_SERVER("rtmp play loop finished, coro id:%s", _coro->get_id().c_str());

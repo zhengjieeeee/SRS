@@ -34,6 +34,7 @@ private:
 
 private:
     std::string                             _id;
+    std::string                             _stream_key;
     std::unique_ptr<SrsCoroutine>           _coro;
     std::unique_ptr<SrsCoroutine>           _recv_coro;
     std::unique_ptr<SrsRtmpServer>          _rtmp;

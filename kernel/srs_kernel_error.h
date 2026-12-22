@@ -28,7 +28,10 @@ enum SrsErrorCode
     NET_TIMEOUT,
     NET_CLOSED,
 
+    HTTP_READ_FAILED,
     HTTP_PARSE_FAILED,
+    HTTP_VAILD_REQUEST,
+
     // io
     READ_FAILED,
     READ_FULLY_FAILED,
@@ -47,6 +50,7 @@ public:
     static SrsError* create(int code, const char* file, const char* func, int line, const char* fmt, ...);
     static SrsError* wrap(SrsError* err, int code, const char* file, const char* func, int line, const char* fmt, ...);
     static int error_code(SrsError* err);
+    static int root_error_code(SrsError* err);
     static std::string desc(SrsError* err);
     static std::string desc_all(SrsError* err);
     static SrsError* copy(SrsError* err);

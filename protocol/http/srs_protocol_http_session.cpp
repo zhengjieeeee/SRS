@@ -13,6 +13,27 @@ SrsHttpRequest::SrsHttpRequest()
 {
 }
 
+bool SrsHttpRequest::is_get() const
+{
+    return _method == HTTP_GET;
+}
+
+std::string SrsHttpRequest::header(const std::string& name) const
+{
+    std::string lower_name = name;
+    std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    auto it = _headers.find(lower_name);
+    return it != _headers.end() ? it->second : "";
+}
+
+std::string SrsHttpRequest::query_get(const std::string& key) const
+{
+    auto it = _query_params.find(key);
+    return it != _query_params.end() ? it->second : "";
+}
+
 SrsHttpParser::SrsHttpParser(std::shared_ptr<ISrsProtocolReader> io)
     : _io(io)
     , _in_buffer(2 * 1024)
@@ -28,12 +49,6 @@ SrsHttpParser::SrsHttpParser(std::shared_ptr<ISrsProtocolReader> io)
     _http_settings.on_header_value_complete = on_header_value_complete;
     _http_settings.on_headers_complete = on_headers_complete;
     _http_settings.on_message_complete = on_message_complete;
-    _http.data = this;
-}
-
-srs_error_t SrsHttpParser::identify_client(SrsHttpConnType& type, SrsHttpRequest** request)
-{
-    return srs_error_new(NOT_INIT, "http parser identify_client is not implemented");
 }
 
 srs_error_t SrsHttpParser::recv_request(SrsHttpRequest** request)
@@ -194,9 +209,4 @@ void SrsHttpParser::commit_header()
 
     _header_field.clear();
     _header_value.clear();
-}
-
-ISrsHttpHandler::ISrsHttpHandler(std::shared_ptr<ISrsProtocolWriter> io)
-    : _io(io)
-{
 }

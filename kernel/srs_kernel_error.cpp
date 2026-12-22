@@ -73,6 +73,19 @@ int SrsError::error_code(SrsError* err)
     return err ? err->_code : 0;
 }
 
+int SrsError::root_error_code(SrsError* err)
+{
+    if (!err) {
+        return 0;
+    }
+
+    while (err->_wrapped) {
+        err = err->_wrapped;
+    }
+
+    return err->_code;
+}
+
 std::string SrsError::desc(SrsError* err)
 {
     if (!err) {

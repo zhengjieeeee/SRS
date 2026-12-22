@@ -9,13 +9,6 @@
 #include "srs_protocol_io.h"
 #include "srs_protocol_stream.h"
 
-enum class SrsHttpConnType
-{   
-    Unknown,
-    FLV,
-    HLS
-};
-
 class SrsHttpRequest
 {
 public:
@@ -49,8 +42,6 @@ class SrsHttpParser
 public:
     SrsHttpParser(std::shared_ptr<ISrsProtocolReader> io);
 
-    srs_error_t identify_client(SrsHttpConnType& type, SrsHttpRequest** request);
-
     srs_error_t recv_request(SrsHttpRequest** req);
 
 private:
@@ -74,16 +65,4 @@ private:
     SrsHttpRequest*                     _cur_req;
     std::string                         _header_field;
     std::string                         _header_value;
-};
-
-class ISrsHttpHandler
-{
-public:
-    ISrsHttpHandler(std::shared_ptr<ISrsProtocolWriter> io);
-    virtual ~ISrsHttpHandler() = default;
-
-    virtual srs_error_t on_request(const SrsHttpRequest* request) = 0;
-
-protected:
-    std::shared_ptr<ISrsProtocolWriter> _io;
 };

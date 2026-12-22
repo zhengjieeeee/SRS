@@ -6,7 +6,8 @@
 #include "srs_server.h"
 #include "srs_server_log.h"
 #include "rtmp/srs_server_rtmp_conn.h"
-#include "http/srs_server_http_conn.h"
+#include "http/srs_server_http_flv_conn.h"
+#include "http/srs_server_hls_conn.h"
 
 SrsServer::SrsServer()
     : _quit(false)
@@ -30,7 +31,7 @@ ISrsIpListener* SrsServer::str_to_listener(const std::string& name)
 {
     if (name == "rtmp") {
         return new SrsTcpListener(name, shared_from_this());
-    } else if (name == "http") {
+    } else if (name == "http-flv" || name == "hls") {
         return new SrsHttpListener(name, shared_from_this());
     }
 
@@ -162,8 +163,10 @@ srs_error_t SrsServer::on_tcp_client(ISrsListener* listener, int fd)
     
     if (listener->name() == "rtmp") {
         conn = new SrsRtmpConn(io);
-    } else if (listener->name() == "http") {
-        conn = new SrsHttpConn(io);
+    } else if (listener->name() == "http-flv") {
+        conn = new SrsHttpFlvConn(io);
+    } else if (listener->name() == "hls") {
+        conn = new SrsHlsConn(io);
     }
 
     bool exists = false;

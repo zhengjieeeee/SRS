@@ -31,6 +31,10 @@ public:
     int64_t get_send_bytes() override;
 
 private:
+    static bool is_timeout_error(int error);
+    static bool is_closed_error(int error);
+
+private:
     int _fd;
     int64_t _recv_timeout;
     int64_t _send_timeout;

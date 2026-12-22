@@ -249,7 +249,7 @@ srs_error_t SrsUdpListener::listen()
         return srs_error_new(NET_INIT_FAILED, "listen fd is not null, _name:%s", _name.c_str());
     }
 
-    if (_port <= 0 || _port > 65535) {
+    if (_port <= 0) {
         return srs_error_new(NET_INIT_FAILED, "invalid port:%d, name:%s", _port, _name.c_str());
     }
 
