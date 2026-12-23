@@ -200,6 +200,12 @@ void SrsRtmpConn::play_loop()
             }
             break;
         }
+
+        if (++_msg_for_yield >= 15) {
+            _msg_for_yield = 0;
+            _coro->yeild();
+        }
+
     }
 
     if (_recv_coro->pull() == SRS_SUCCESS) {

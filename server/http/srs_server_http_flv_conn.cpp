@@ -8,6 +8,8 @@ SrsHttpFlvConn::SrsHttpFlvConn(std::shared_ptr<ISrsProtocolReadWriter> io)
     , _coro(nullptr)
     , _recv_coro(nullptr)
     , _parser(nullptr)
+    , _server(nullptr)
+    , _msg_for_yield(0)
 {
 }
 
@@ -51,6 +53,7 @@ const std::string& SrsHttpFlvConn::desc()
 void SrsHttpFlvConn::loop()
 {
     _parser = std::make_unique<SrsHttpParser>(_io);
+    _server = std::make_unique<SrsHttpFlvServer>(_io);
 
     SrsHttpRequest* request = nullptr;
     srs_error_t err = _parser->recv_request(&request);
@@ -73,6 +76,12 @@ void SrsHttpFlvConn::loop()
 
     delete request;
 
+    if ((err = _server->send_header()) != SRS_SUCCESS) {
+        LOG_ERROR_SERVER("send http-flv header failed, coro id:%s, desc:%s",
+                         _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        return;
+    }
+
     _recv_coro = std::make_unique<SrsCoroutine>("http-flv-recv");
     if ((err = _recv_coro->start(std::bind(&SrsHttpFlvConn::recv_loop, this))) != SRS_SUCCESS) {
         LOG_ERROR_SERVER("start http-flv receive coroutine failed, coro id:%s, desc:%s",
@@ -80,9 +89,10 @@ void SrsHttpFlvConn::loop()
         return;
     }
 
+    std::vector<SrsMediaPacket*> msgs;
     while (true) {
         if ((err = _coro->pull()) != SRS_SUCCESS) {
-            LOG_TRACE_SERVER("flv loop interrupt, coro id:%s, desc:%s",
+            LOG_TRACE_SERVER("http-flv loop interrupt, coro id:%s, desc:%s",
                              _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
             break;
         }
@@ -93,8 +103,27 @@ void SrsHttpFlvConn::loop()
             break;
         }
 
-        // todo: Dump packets from _consumer and send the HTTP-FLV response.
-        _coro->yeild();
+        if ((err = _consumer->dump_packets(msgs, 15)) != SRS_SUCCESS) {
+            LOG_TRACE_SERVER("http-flv dump packets failed, coro id:%s, desc:%s",
+                             _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            break;
+        }
+
+        if (msgs.empty()) {
+            _coro->yeild();
+            continue;
+        }
+
+        if ((err = _server->send_and_free_messages(msgs)) != SRS_SUCCESS) {
+            LOG_ERROR_SERVER("http-flv send message failed, coro id:%s, desc:%s",
+                             _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            break;
+        }
+
+        if (++_msg_for_yield >= 15) {
+            _msg_for_yield = 0;
+            _coro->yeild();
+        }
     }
 
     if (_recv_coro->pull() == SRS_SUCCESS) {
@@ -108,11 +137,11 @@ void SrsHttpFlvConn::recv_loop()
 {
     LOG_TRACE_SERVER("start http-flv receive loop, coro id:%s", _recv_coro->get_id().c_str());
 
-    char data[4096];
+    char data[512];
+    srs_error_t err = SRS_SUCCESS;
 
     while (true) {
-        srs_error_t err = _recv_coro->pull();
-        if (err != SRS_SUCCESS) {
+        if ((err = _recv_coro->pull()) != SRS_SUCCESS) {
             LOG_TRACE_SERVER("http-flv receive loop interrupt, coro id:%s, desc:%s",
                              _recv_coro->get_id().c_str(), SrsError::desc_all(err).c_str());
             break;

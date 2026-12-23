@@ -180,8 +180,8 @@ SrsRtmpChunkStream::~SrsRtmpChunkStream()
     }
 }
 
-// SrsProtocol
-SrsProtocol::SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter>& io)
+// SrsRtmpProtocol
+SrsRtmpProtocol::SrsRtmpProtocol(std::shared_ptr<ISrsProtocolReadWriter>& io)
     : _io(io)
     , _in_buffer(8 * 1024)
     , _in_chunk_size(128)
@@ -189,7 +189,7 @@ SrsProtocol::SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter>& io)
     _cs_cache.resize(16, nullptr);
 }
 
-SrsProtocol::~SrsProtocol()
+SrsRtmpProtocol::~SrsRtmpProtocol()
 {
     for (size_t i = 0; i < _cs_cache.size(); i++) {
         delete _cs_cache[i];
@@ -201,7 +201,7 @@ SrsProtocol::~SrsProtocol()
     }
 }
 
-srs_error_t SrsProtocol::recv_message(SrsRtmpCommonMessage** pkt)
+srs_error_t SrsRtmpProtocol::recv_message(SrsRtmpCommonMessage** pkt)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -236,7 +236,7 @@ srs_error_t SrsProtocol::recv_message(SrsRtmpCommonMessage** pkt)
     return err;
 }
 
-srs_error_t SrsProtocol::recv_interlaced_message(SrsRtmpCommonMessage** pkt)
+srs_error_t SrsRtmpProtocol::recv_interlaced_message(SrsRtmpCommonMessage** pkt)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -282,7 +282,7 @@ srs_error_t SrsProtocol::recv_interlaced_message(SrsRtmpCommonMessage** pkt)
 * bit7  bit6 | bit5 bit4 bit3 bit2 bit1 bit0
 *  fmt(2b)        cid_low(6b)
 */
-srs_error_t SrsProtocol::read_basic_header(char& fmt, int& cid)
+srs_error_t SrsRtmpProtocol::read_basic_header(char& fmt, int& cid)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -335,7 +335,7 @@ srs_error_t SrsProtocol::read_basic_header(char& fmt, int& cid)
     return err;
 }
 
-srs_error_t SrsProtocol::read_message_header(SrsRtmpChunkStream* chunk, char fmt)
+srs_error_t SrsRtmpProtocol::read_message_header(SrsRtmpChunkStream* chunk, char fmt)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -454,7 +454,7 @@ srs_error_t SrsProtocol::read_message_header(SrsRtmpChunkStream* chunk, char fmt
     return err;
 }
 
-srs_error_t SrsProtocol::read_message_payload(SrsRtmpChunkStream* chunk, SrsRtmpCommonMessage** pmsg)
+srs_error_t SrsRtmpProtocol::read_message_payload(SrsRtmpChunkStream* chunk, SrsRtmpCommonMessage** pmsg)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -498,7 +498,7 @@ srs_error_t SrsProtocol::read_message_payload(SrsRtmpChunkStream* chunk, SrsRtmp
     return err;
 }
 
-srs_error_t SrsProtocol::on_recv_message(SrsRtmpCommonMessage* pkt)
+srs_error_t SrsRtmpProtocol::on_recv_message(SrsRtmpCommonMessage* pkt)
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -507,7 +507,7 @@ srs_error_t SrsProtocol::on_recv_message(SrsRtmpCommonMessage* pkt)
 }
 
 // todo
-srs_error_t SrsProtocol::response_acknowledgement_message()
+srs_error_t SrsRtmpProtocol::response_acknowledgement_message()
 {
     srs_error_t err = SRS_SUCCESS;
 
@@ -535,7 +535,7 @@ srs_error_t SrsProtocol::response_acknowledgement_message()
 SrsRtmpServer::SrsRtmpServer(std::shared_ptr<ISrsProtocolReadWriter>& io)
     : _io(io)
     , _hand_shake(std::make_unique<SrsRtmpHandshakeBytes>())
-    , _protocol(std::make_unique<SrsProtocol>(io))
+    , _protocol(std::make_unique<SrsRtmpProtocol>(io))
 {
 }
 

@@ -32,6 +32,8 @@ enum SrsErrorCode
     HTTP_PARSE_FAILED,
     HTTP_VAILD_REQUEST,
 
+    FLV_HEADER_FAILED,
+
     // io
     READ_FAILED,
     READ_FULLY_FAILED,

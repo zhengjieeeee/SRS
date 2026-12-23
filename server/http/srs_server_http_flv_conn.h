@@ -5,6 +5,7 @@
 
 #include "srs_protocol_socket.h"
 #include "http/srs_protocol_http_session.h"
+#include "http/srs_protocol_http-flv_stack.h"
 #include "srs_server_conn.h"
 #include "srs_server_source_manager.h"
 
@@ -34,6 +35,9 @@ private:
     std::unique_ptr<SrsCoroutine>           _coro;
     std::unique_ptr<SrsCoroutine>           _recv_coro;
     std::unique_ptr<SrsHttpParser>          _parser;
+    std::unique_ptr<SrsHttpFlvServer>       _server;
     std::shared_ptr<SrsLiveSource>          _source;
     std::shared_ptr<SrsLiveConsumer>        _consumer;
+
+    uint8_t                                 _msg_for_yield;
 };

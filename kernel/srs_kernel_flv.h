@@ -1,6 +1,8 @@
 #pragma once
 
 #include <stdint.h>
+#include <string>
+#include <vector>
 
 #include "srs_core_memory.h"
 #include "srs_kernel_buffer.h" 
@@ -101,4 +103,35 @@ public:
 public:
     SrsMessageHeader                _header;
     SrsSharedPtr<SrsMemoryBlock>    _payload;
+};
+
+class SrsFlvTransmuxer
+{
+public:
+    srs_error_t encode_header(
+        bool has_video,
+        bool has_audio,
+        std::string& out);
+
+    srs_error_t encode_metadata(
+        SrsMediaPacket* msg,
+        std::string& out);
+
+    srs_error_t encode_audio(
+        SrsMediaPacket* msg,
+        std::string& out);
+
+    srs_error_t encode_video(
+        SrsMediaPacket* msg,
+        std::string& out);
+
+    srs_error_t encode_tags(
+        const std::vector<SrsMediaPacket*>& msgs,
+        std::string& out);
+
+private:
+    srs_error_t encode_tag(
+        SrsMediaPacket* msg,
+        SrsFrameType type,
+        std::string& out);
 };

@@ -99,6 +99,57 @@ srs_error_t SrsSocket::write(void* buf, size_t size, ssize_t* nwrite)
     return SRS_SUCCESS;
 }
 
+srs_error_t SrsSocket::writev(iovec* vec, size_t cnt, ssize_t* nwrite)
+{
+    if (!vec && cnt > 0) {
+        return srs_error_new(NULL_PTR, "iovec is nullptr, cnt:%zu", cnt);
+    }
+
+    ssize_t total = 0;
+    if (nwrite) {
+        *nwrite = 0;
+    }
+
+    // todo add st_coroutine write_fully
+    for (size_t i = 0; i < cnt; ++i) {
+        char* data = static_cast<char*>(vec[i].iov_base);
+        size_t remaining = vec[i].iov_len;
+
+        while (remaining > 0) {
+            ssize_t n = St_Coroutine::st_io_send(_fd, data, remaining,
+                _send_timeout > 0 ? static_cast<uint64_t>(_send_timeout) : 0);
+
+            if (n <= 0) {
+                if (nwrite) {
+                    *nwrite = total;
+                }
+
+                if (n < 0 && is_timeout_error(errno)) {
+                    return srs_error_new(NET_TIMEOUT, "send timeout, fd:%d, error:%s", _fd, strerror(errno));
+                }
+                if (n == 0) {
+                    return srs_error_new(NET_CLOSED, "peer closed, fd:%d", _fd);
+                }
+                if (is_closed_error(errno)) {
+                    return srs_error_new(NET_CLOSED, "connection closed, fd:%d, error:%s", _fd, strerror(errno));
+                }
+                return srs_error_new(NET_WRITE_FAILED, "send failed, fd:%d, error:%s", _fd, strerror(errno));
+            }
+
+            data += n;
+            remaining -= static_cast<size_t>(n);
+            total += n;
+            _send_bytes += n;
+
+            if (nwrite) {
+                *nwrite = total;
+            }
+        }
+    }
+
+    return SRS_SUCCESS;
+}
+
 void SrsSocket::set_recv_timeout(int64_t tm)
 {
     _recv_timeout = tm;

@@ -76,11 +76,11 @@ public:
     int32_t                 _extended_timestamp;
 };
 
-class SrsProtocol
+class SrsRtmpProtocol
 {
 public:
-    SrsProtocol(std::shared_ptr<ISrsProtocolReadWriter>& io);
-    ~SrsProtocol();
+    SrsRtmpProtocol(std::shared_ptr<ISrsProtocolReadWriter>& io);
+    ~SrsRtmpProtocol();
 
     srs_error_t recv_message(SrsRtmpCommonMessage** pkt);
 
@@ -138,7 +138,7 @@ private:
 private:
     std::shared_ptr<ISrsProtocolReadWriter> _io;
     std::unique_ptr<SrsRtmpHandshakeBytes> _hand_shake;
-    std::unique_ptr<SrsProtocol> _protocol;
+    std::unique_ptr<SrsRtmpProtocol> _protocol;
 };
 
 class SrsAcknowledgementPacket : public SrsRtmpCommand
