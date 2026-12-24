@@ -3,6 +3,8 @@
 #include <stdint.h>
 #include <string>
 #include <vector>
+#include <sys/uio.h>
+#include <sys/uio.h>
 
 #include "srs_core_memory.h"
 #include "srs_kernel_buffer.h" 
@@ -115,23 +117,34 @@ public:
 
     srs_error_t encode_metadata(
         SrsMediaPacket* msg,
-        std::string& out);
+        iovec* vec,
+        int& cnt);
 
     srs_error_t encode_audio(
         SrsMediaPacket* msg,
-        std::string& out);
+        iovec* vec,
+        int& cnt);
 
     srs_error_t encode_video(
         SrsMediaPacket* msg,
-        std::string& out);
+          iovec* vec,
+        int& cnt);
 
     srs_error_t encode_tags(
         const std::vector<SrsMediaPacket*>& msgs,
-        std::string& out);
+        iovec* vec,
+        int& cnt);
 
 private:
     srs_error_t encode_tag(
         SrsMediaPacket* msg,
         SrsFrameType type,
-        std::string& out);
+        iovec* vec,
+        int& cnt,
+        char* tag_header,
+        char* previous_size);
+
+private:
+    std::vector<char> _tag_headers;
+    std::vector<char> _previous_sizes;
 };

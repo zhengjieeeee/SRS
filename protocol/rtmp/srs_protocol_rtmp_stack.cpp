@@ -554,7 +554,7 @@ srs_error_t SrsRtmpServer::simple_hand_shake()
     }
 
     ssize_t nwrite = 0;
-    err = _io->write(_hand_shake->_s0s1s2, SRS_RTMP_S0S1S2_SIZE, &nwrite);
+    err = _io->write_fully(_hand_shake->_s0s1s2, SRS_RTMP_S0S1S2_SIZE, &nwrite);
     if (err != SRS_SUCCESS) {
         return srs_error_wrap(err, RTMP_HANDSHAKE_ERROR, "write S0/S1/S2 failed");
     }

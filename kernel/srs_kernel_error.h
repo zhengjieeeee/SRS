@@ -32,8 +32,6 @@ enum SrsErrorCode
     HTTP_PARSE_FAILED,
     HTTP_VAILD_REQUEST,
 
-    FLV_HEADER_FAILED,
-
     // io
     READ_FAILED,
     READ_FULLY_FAILED,
@@ -44,6 +42,11 @@ enum SrsErrorCode
     RTMP_HANDSHAKE_ERROR,
     RTMP_ENCODE_ERROR,
     RTMP_DECODE_ERROR,
+
+    // flv
+    FLV_HEADER_FAILED,
+    FLV_ENCODE_ERROR,
+    FLV_DECODE_ERROR,
 };
 
 class SrsError

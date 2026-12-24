@@ -161,66 +161,73 @@ srs_error_t SrsFlvTransmuxer::encode_header(bool has_video, bool has_audio, std:
     return SRS_SUCCESS;
 }
 
-srs_error_t SrsFlvTransmuxer::encode_metadata(SrsMediaPacket* msg, std::string& out)
+srs_error_t SrsFlvTransmuxer::encode_metadata(SrsMediaPacket* msg, iovec* vec, int& cnt)
 {
-    return encode_tag(msg, SrsFrameType_Script, out);
+    cnt = 0;
+    _tag_headers.resize(SRS_FLV_TAG_HEADER_SIZE);
+    _previous_sizes.resize(SRS_FLV_PREVIOUS_TAG_SIZE);
+
+    return encode_tag(msg, SrsFrameType_Script, vec, cnt, _tag_headers.data(), _previous_sizes.data());
 }
 
-srs_error_t SrsFlvTransmuxer::encode_audio(SrsMediaPacket* msg, std::string& out)
+srs_error_t SrsFlvTransmuxer::encode_audio(SrsMediaPacket* msg, iovec* vec, int& cnt)
 {
     if (!msg || !msg->is_audio()) {
-        return srs_error_new(HTTP_VAILD_REQUEST, "message is not audio");
+        return srs_error_new(FLV_ENCODE_ERROR, "message is not audio");
     }
 
-    return encode_tag(msg, SrsFrameType_Audio, out);
+    cnt = 0;
+    _tag_headers.resize(SRS_FLV_TAG_HEADER_SIZE);
+    _previous_sizes.resize(SRS_FLV_PREVIOUS_TAG_SIZE);
+
+    return encode_tag(msg, SrsFrameType_Audio, vec, cnt, _tag_headers.data(), _previous_sizes.data());
 }
 
-srs_error_t SrsFlvTransmuxer::encode_video(SrsMediaPacket* msg, std::string& out)
+srs_error_t SrsFlvTransmuxer::encode_video(SrsMediaPacket* msg, iovec* vec, int& cnt)
 {
     if (!msg || !msg->is_video()) {
-        return srs_error_new(HTTP_VAILD_REQUEST, "message is not video");
+        return srs_error_new(FLV_ENCODE_ERROR, "message is not video");
     }
 
-    return encode_tag(msg, SrsFrameType_Video, out);
+    cnt = 0;
+    _tag_headers.resize(SRS_FLV_TAG_HEADER_SIZE);
+    _previous_sizes.resize(SRS_FLV_PREVIOUS_TAG_SIZE);
+
+    return encode_tag(msg, SrsFrameType_Video, vec, cnt, _tag_headers.data(), _previous_sizes.data());
 }
 
-srs_error_t SrsFlvTransmuxer::encode_tags(const std::vector<SrsMediaPacket*>& msgs, std::string& out)
+srs_error_t SrsFlvTransmuxer::encode_tags(const std::vector<SrsMediaPacket*>& msgs, iovec* vec, int& cnt)
 {
-    out.clear();
+    cnt = 0;
+    _tag_headers.resize(SRS_FLV_TAG_HEADER_SIZE * msgs.size());
+    _previous_sizes.resize(SRS_FLV_PREVIOUS_TAG_SIZE * msgs.size());
 
-    for (SrsMediaPacket* msg : msgs) {
-        std::string tag;
-        srs_error_t err = SRS_SUCCESS;
+    for (size_t i = 0; i < msgs.size(); ++i) {
+        SrsMediaPacket* msg = msgs[i];
+        SrsFrameType type = msg && msg->is_audio() ? SrsFrameType_Audio
+            : msg && msg->is_video() ? SrsFrameType_Video : SrsFrameType_Script;
 
-        if (msg && msg->is_audio()) {
-            err = encode_audio(msg, tag);
-        } else if (msg && msg->is_video()) {
-            err = encode_video(msg, tag);
-        } else {
-            err = encode_metadata(msg, tag);
-        }
-
+        char* tag_header = _tag_headers.data() + i * SRS_FLV_TAG_HEADER_SIZE;
+        char* previous_size = _previous_sizes.data() + i * SRS_FLV_PREVIOUS_TAG_SIZE;
+        srs_error_t err = encode_tag(msg, type, vec, cnt, tag_header, previous_size);
         if (err != SRS_SUCCESS) {
-            return srs_error_wrap(err, RTMP_ENCODE_ERROR, "encode flv tag failed");
+            return srs_error_wrap(err, FLV_ENCODE_ERROR, "encode flv tag failed");
         }
-
-        out.append(tag);
     }
 
     return SRS_SUCCESS;
 }
 
-srs_error_t SrsFlvTransmuxer::encode_tag(SrsMediaPacket* msg, SrsFrameType type, std::string& out)
+srs_error_t SrsFlvTransmuxer::encode_tag(SrsMediaPacket* msg, SrsFrameType type, iovec* vec, int& cnt,
+                                         char* tag_header, char* previous_size)
 {
-    out.clear();
-
-    if (!msg) {
-        return srs_error_new(NULL_PTR, "media packet is nullptr");
+    if (!msg || !vec || !tag_header || !previous_size) {
+        return srs_error_new(NULL_PTR, "media packet, iovec or tag cache is nullptr");
     }
 
     int size = msg->size();
     if (size < 0 || static_cast<uint32_t>(size) > 0xFFFFFF) {
-        return srs_error_new(RTMP_ENCODE_ERROR, "invalid flv payload size:%d", size);
+        return srs_error_new(FLV_ENCODE_ERROR, "invalid flv payload size:%d", size);
     }
     if (size > 0 && !msg->payload()) {
         return srs_error_new(NULL_PTR, "media payload is nullptr, size:%d", size);
@@ -228,27 +235,33 @@ srs_error_t SrsFlvTransmuxer::encode_tag(SrsMediaPacket* msg, SrsFrameType type,
 
     uint32_t timestamp = msg->_timestamp > 0 ? static_cast<uint32_t>(msg->_timestamp) : 0;
 
-    out.resize(SRS_FLV_TAG_HEADER_SIZE);
-    char* header = &out[0];
-    header[0] = static_cast<char>(type);
-    header[1] = static_cast<char>((size >> 16) & 0xFF);
-    header[2] = static_cast<char>((size >> 8) & 0xFF);
-    header[3] = static_cast<char>(size & 0xFF);
-    header[4] = static_cast<char>((timestamp >> 16) & 0xFF);
-    header[5] = static_cast<char>((timestamp >> 8) & 0xFF);
-    header[6] = static_cast<char>(timestamp & 0xFF);
-    header[7] = static_cast<char>((timestamp >> 24) & 0xFF);
-    header[8] = header[9] = header[10] = 0;
+    tag_header[0] = static_cast<char>(type);
+    tag_header[1] = static_cast<char>((size >> 16) & 0xFF);
+    tag_header[2] = static_cast<char>((size >> 8) & 0xFF);
+    tag_header[3] = static_cast<char>(size & 0xFF);
+    tag_header[4] = static_cast<char>((timestamp >> 16) & 0xFF);
+    tag_header[5] = static_cast<char>((timestamp >> 8) & 0xFF);
+    tag_header[6] = static_cast<char>(timestamp & 0xFF);
+    tag_header[7] = static_cast<char>((timestamp >> 24) & 0xFF);
+    tag_header[8] = tag_header[9] = tag_header[10] = 0;
 
-    if (size > 0) {
-        out.append(msg->payload(), size);
-    }
+    vec[cnt].iov_base = tag_header;
+    vec[cnt].iov_len = SRS_FLV_TAG_HEADER_SIZE;
+    ++cnt;
 
-    uint32_t previous_size = SRS_FLV_TAG_HEADER_SIZE + static_cast<uint32_t>(size);
-    out.push_back(static_cast<char>((previous_size >> 24) & 0xFF));
-    out.push_back(static_cast<char>((previous_size >> 16) & 0xFF));
-    out.push_back(static_cast<char>((previous_size >> 8) & 0xFF));
-    out.push_back(static_cast<char>(previous_size & 0xFF));
+    vec[cnt].iov_base = msg->payload();
+    vec[cnt].iov_len = size;
+    ++cnt;
+
+    uint32_t previous = SRS_FLV_TAG_HEADER_SIZE + static_cast<uint32_t>(size);
+    previous_size[0] = static_cast<char>((previous >> 24) & 0xFF);
+    previous_size[1] = static_cast<char>((previous >> 16) & 0xFF);
+    previous_size[2] = static_cast<char>((previous >> 8) & 0xFF);
+    previous_size[3] = static_cast<char>(previous & 0xFF);
+
+    vec[cnt].iov_base = previous_size;
+    vec[cnt].iov_len = SRS_FLV_PREVIOUS_TAG_SIZE;
+    ++cnt;
 
     return SRS_SUCCESS;
 }

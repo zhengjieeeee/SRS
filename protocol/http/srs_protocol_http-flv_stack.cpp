@@ -43,24 +43,26 @@ srs_error_t SrsHttpFlvServer::send_and_free_messages(std::vector<SrsMediaPacket*
     if (!_header_sent) {
         err = srs_error_new(STATE_ERROR, "http response header is not sent");
     } else if (!msgs.empty()) {
-        std::string data;
+        std::string flv_header;
+        std::vector<iovec> vecs(3 * msgs.size() + 1);
+        size_t count = 0;
 
         if (!_flv_header_sent) {
-            if ((err = _encoder->encode_header(true, true, data)) != SRS_SUCCESS) {
-                err = srs_error_wrap(err, RTMP_ENCODE_ERROR, "encode flv header failed");
+            if ((err = _encoder->encode_header(true, true, flv_header)) != SRS_SUCCESS) {
+                err = srs_error_wrap(err, FLV_ENCODE_ERROR, "encode flv header failed");
+            } else {
+                vecs[count].iov_base = flv_header.data();
+                vecs[count].iov_len = flv_header.size();
+                ++count;
             }
         }
 
-        std::string tags;
-        if (err == SRS_SUCCESS && (err = _encoder->encode_tags(msgs, tags)) == SRS_SUCCESS) {
-            data.append(tags);
-
-            iovec vec;
-            vec.iov_base = data.data();
-            vec.iov_len = data.size();
+        int tag_count = 0;
+        if (err == SRS_SUCCESS && (err = _encoder->encode_tags(msgs, vecs.data() + count, tag_count)) == SRS_SUCCESS) {
+            count += tag_count;
 
             ssize_t nwrite = 0;
-            if ((err = _io->writev(&vec, 1, &nwrite)) != SRS_SUCCESS) {
+            if ((err = _io->writev(vecs.data(), count, &nwrite)) != SRS_SUCCESS) {
                 err = srs_error_wrap(err, WRITE_FAILED, "send flv tags failed");
             } else {
                 _flv_header_sent = true;

@@ -26,6 +26,8 @@ class ISrsWriter
 public:
     virtual srs_error_t write(void* buf, size_t size, ssize_t* nwrite) = 0;
 
+    virtual srs_error_t write_fully(void* buf, size_t size, ssize_t* nwrite) = 0;
+
     virtual srs_error_t writev(iovec* vec, size_t cnt, ssize_t* nwrite) = 0;
 };
 
