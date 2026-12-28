@@ -82,6 +82,7 @@ void SrsHlsConn::loop()
     }
 
     LOG_TRACE_SERVER("hls loop finished, coro id:%s", _coro->get_id().c_str());
+    _global_resource_manager->remove(this);
 }
 
 srs_error_t SrsHlsConn::on_request(const SrsHttpRequest* request)

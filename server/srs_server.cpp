@@ -46,6 +46,10 @@ void SrsServer::init_listeners()
         return; 
 
     for (auto& name : talbes) {
+        if (name == "log") {
+            continue;
+        }
+
         auto listener = str_to_listener(name);
         if (!listener) {
             LOG_WARN_SERVER("can't find listener, name:%s", name.c_str());
@@ -76,6 +80,20 @@ srs_error_t SrsServer::init(const std::string& path)
     err = _global_config_manager->load(path);
     if (err != SRS_SUCCESS) {
         return srs_error_wrap(err, PARSE_FAILED, "load config failed, path:%s", path.c_str());
+    }
+
+    std::string log_path = _global_config_manager->get("log.path", "");
+    if (log_path.empty()) {
+        err = _global_logger->init();
+    } else {
+        err = _global_logger->init(log_path);
+    }
+    if (err != SRS_SUCCESS) {
+        return srs_error_wrap(err, START_FAILED, "initialize logger failed, path:%s", log_path.c_str());
+    }
+
+    if ((err = _global_resource_manager->start()) != SRS_SUCCESS) {
+        return srs_error_wrap(err, START_FAILED, "start resource manager failed");
     }
 
     init_listeners();

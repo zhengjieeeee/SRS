@@ -64,6 +64,7 @@ void SrsHttpFlvConn::loop()
             LOG_ERROR_SERVER("receive http-flv request failed, coro id:%s, desc:%s",
                              _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
         }
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -71,6 +72,7 @@ void SrsHttpFlvConn::loop()
         delete request;
         LOG_ERROR_SERVER("http-flv on_request failed, coro id:%s, desc:%s",
                          _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -79,6 +81,7 @@ void SrsHttpFlvConn::loop()
     if ((err = _server->send_header()) != SRS_SUCCESS) {
         LOG_ERROR_SERVER("send http-flv header failed, coro id:%s, desc:%s",
                          _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -86,6 +89,7 @@ void SrsHttpFlvConn::loop()
     if ((err = _recv_coro->start(std::bind(&SrsHttpFlvConn::recv_loop, this))) != SRS_SUCCESS) {
         LOG_ERROR_SERVER("start http-flv receive coroutine failed, coro id:%s, desc:%s",
                          _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -131,6 +135,7 @@ void SrsHttpFlvConn::loop()
     }
 
     LOG_TRACE_SERVER("flv loop finished, coro id:%s", _coro->get_id().c_str());
+    _global_resource_manager->remove(this);
 }
 
 void SrsHttpFlvConn::recv_loop()

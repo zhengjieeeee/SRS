@@ -66,6 +66,7 @@ void SrsRtmpConn::loop()
         } else {
             LOG_ERROR_SERVER("simple handshake failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
         }
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -76,6 +77,7 @@ void SrsRtmpConn::loop()
         } else {
             LOG_ERROR_SERVER("identify client failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
         }
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -83,11 +85,13 @@ void SrsRtmpConn::loop()
 
     if (_stream_key.empty()) {
         LOG_ERROR_SERVER("stream key is empty, coro id:%s", _coro->get_id().c_str());
+        _global_resource_manager->remove(this);
         return;
     }
 
     if ((err = _global_source_manager->fetch_or_create(_stream_key, _source)) != SRS_SUCCESS) {
         LOG_ERROR_SERVER("fetch or create source failed, coro id:%s, stream_key:%s, desc:%s", _coro->get_id().c_str(), _stream_key.c_str(), SrsError::desc_all(err).c_str());
+        _global_resource_manager->remove(this);
         return;
     }
 
@@ -97,6 +101,7 @@ void SrsRtmpConn::loop()
         _recv_coro = std::make_unique<SrsCoroutine>("rtmp-recv");
         if ((err = _recv_coro->start(std::bind(&SrsRtmpConn::recv_loop, this, _recv_coro.get()))) != SRS_SUCCESS) {
             LOG_ERROR_SERVER("start receive coroutine failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            _global_resource_manager->remove(this);
             return;
         }
 
@@ -108,6 +113,8 @@ void SrsRtmpConn::loop()
     } else {
         LOG_ERROR_SERVER("unknown client type, coro id:%s", _coro->get_id().c_str());
     }
+
+    _global_resource_manager->remove(this);
 }
 
 void SrsRtmpConn::recv_loop(SrsCoroutine* coro)

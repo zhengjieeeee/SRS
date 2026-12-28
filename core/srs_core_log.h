@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "srs_core_memory.h"
+#include "srs_kernel_error.h"
 
 enum class SrsLogLevel
 {
@@ -33,10 +34,15 @@ public:
 class SrsFileLogWriter : public SrsLogWriter
 {
 public:
-    SrsFileLogWriter(const char* file_path);
+    SrsFileLogWriter(const std::string& file_path);
     ~SrsFileLogWriter();
 
     void write(const char* msg, size_t size) override;
+    bool is_open() const;
+
+protected:
+    std::string _file_path;
+    int _fd;
 };  
 
 class SrsConsoleLogWriter : public SrsLogWriter
@@ -52,7 +58,10 @@ class SrsLog
 {
 public:
     SrsLog();
-    ~SrsLog();
+    ~SrsLog() = default;
+
+    srs_error_t init();
+    srs_error_t init(const std::string& path);
 
     void write(SrsLogLevel level, const char* module, const char* file_name, int line, const char* func, const char* fmt, ...);
 
