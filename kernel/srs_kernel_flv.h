@@ -127,7 +127,7 @@ public:
 
     srs_error_t encode_video(
         SrsMediaPacket* msg,
-          iovec* vec,
+        iovec* vec,
         int& cnt);
 
     srs_error_t encode_tags(

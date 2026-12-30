@@ -11,12 +11,15 @@ enum SrsErrorCode
     EMPTY,
     FULL,
     NOT_INIT,
+    INIT_FAILED,
     PARSE_FAILED,
     STATE_ERROR,
     EXISTS,
     START_FAILED,
     NOT_FOUND,
     ENQUEUE_FAILED,
+    OPEN_FAILED,
+    LSEEK_FAILED,
 
     // Coroutine
     COROUTINE_START_FAILED = 100,

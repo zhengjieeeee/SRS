@@ -9,29 +9,9 @@
 #include "srs_kernel_error.h"
 #include "srs_kernel_packet.h"
 #include "srs_protocol_socket.h"
+#include "srs_server_drv_segmenter.h"
 
 class SrsLiveSource;
-
-class SrsSourceDvr
-{
-public:
-    SrsSourceDvr();
-    ~SrsSourceDvr();
-
-    srs_error_t init(const std::string& stream_id);
-
-    srs_error_t on_metadata(SrsMediaPacket* msg);
-    srs_error_t on_audio(SrsMediaPacket* msg);
-    srs_error_t on_video(SrsMediaPacket* msg);
-
-    srs_error_t close();
-    
-private:
-    std::string _stream_id;
-    std::string _file_path;
-    bool        _opened;
-    int         _fd;
-};
 
 class SrsMessageQueue
 {
@@ -112,4 +92,6 @@ private:
     uint64_t                                   _idle_at;
     std::vector<std::shared_ptr<SrsLiveConsumer>> _consumers;
     std::vector<SrsMediaPacket*>               _gop_cache;
+
+    std::unique_ptr<ISrsDvrSegmenter>          _drv;
 };

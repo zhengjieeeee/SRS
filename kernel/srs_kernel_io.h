@@ -7,10 +7,10 @@
 class ISrsSeeker
 {
 public:
-    ISrsSeeker();
-    virtual ~ISrsSeeker();
+    ISrsSeeker() = default;
+    virtual ~ISrsSeeker() = default;
 
-    virtual srs_error_t lseek(off_t offset, int whence, off_t* seeked);
+    virtual srs_error_t lseek(off_t offset, int whence, off_t* seeked) = 0;
 };
 
 class ISrsReader
