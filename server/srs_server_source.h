@@ -10,6 +10,7 @@
 #include "srs_kernel_packet.h"
 #include "srs_protocol_socket.h"
 #include "srs_server_drv_segmenter.h"
+#include "srs_server_drv_config.h"
 
 class SrsLiveSource;
 
@@ -81,7 +82,7 @@ public:
     srs_error_t create_consumer(std::shared_ptr<SrsLiveConsumer>& consumer);
     void        remove_consumer(SrsLiveConsumer* consumer);
 
-    srs_error_t on_publish(const std::string& source_id);
+    srs_error_t on_publish(SrsDvrConfig& config, const std::string& source_id);
     void        on_unpublish();
 
     std::string source_id() const { return _source_id; }
@@ -93,5 +94,6 @@ private:
     std::vector<std::shared_ptr<SrsLiveConsumer>> _consumers;
     std::vector<SrsMediaPacket*>               _gop_cache;
 
+    SrsDvrConfig                               _drv_config;
     std::unique_ptr<ISrsDvrSegmenter>          _drv;
 };

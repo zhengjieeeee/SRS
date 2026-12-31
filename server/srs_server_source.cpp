@@ -1,6 +1,7 @@
-#include "srs_server_source.h"
-
 #include <chrono>
+
+#include "srs_core_config.h"
+#include "srs_server_source.h"
 
 SrsMessageQueue::SrsMessageQueue()
     : _max_queue_size(0)
@@ -252,6 +253,7 @@ void SrsLiveConsumer::correct_jitter(SrsMediaPacket* msg)
 SrsLiveSource::SrsLiveSource()
     : _can_publish(true)
     , _idle_at(0)
+    , _drv(nullptr)
 {
     _idle_at = static_cast<uint64_t>(
         std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -294,10 +296,20 @@ bool SrsLiveSource::expired()
     return now >= _idle_at + cleanup_delay_ms;
 }
 
-srs_error_t SrsLiveSource::on_publish(const std::string& source_id)
+srs_error_t SrsLiveSource::on_publish(SrsDvrConfig& config, const std::string& source_id)
 {
     if (!_can_publish) {
         return srs_error_new(EXISTS, "stream is already publishing, source_id:%s", _source_id.c_str());
+    }
+
+    _drv_config = config;
+
+    if (_drv_config.enabled) {
+        if (_drv_config.format == SrsDvrFormat::FLV) {
+            _drv = std::make_unique<SrsFlvSegmenter>();
+        } else {
+            _drv = std::make_unique<SrsFMp4Segmenter>();
+        }
     }
 
     _source_id = source_id;
@@ -332,14 +344,21 @@ void SrsLiveSource::on_unpublish()
 
 srs_error_t SrsLiveSource::on_audio(SrsMediaPacket* msg)
 {
+    srs_error_t err = SRS_SUCCESS;
+
     if (!msg) {
-        return srs_error_new(NULL_PTR, "message is nullptr");
+        return srs_error_new(NULL_PTR, "message is nullptr, source id:%s", _source_id.c_str());
     }
 
     for (auto& consumer : _consumers) {
-        srs_error_t err = consumer->enqueue(msg);
-        if (err != SRS_SUCCESS) {
-            return err;
+        if ((err = consumer->enqueue(msg)) != SRS_SUCCESS) {
+            return srs_error_wrap(err, ENQUEUE_FAILED, "consumer enqueue failed, source id:%s", _source_id.c_str());
+        }
+    }
+
+    if (_drv_config.enabled) {
+        if ((err = _drv->write_audio(msg)) != SRS_SUCCESS) {
+            return srs_error_wrap(err, WRITE_FAILED, "drv write audio failed, source id:%s", _source_id.c_str());
         }
     }
 
@@ -351,7 +370,7 @@ srs_error_t SrsLiveSource::on_audio(SrsMediaPacket* msg)
     }
 
     if (is_sequence_header) {
-        return SRS_SUCCESS;
+        return err;
     }
 
     const size_t max_gop_cache_size = 128;
@@ -362,7 +381,7 @@ srs_error_t SrsLiveSource::on_audio(SrsMediaPacket* msg)
 
     _gop_cache.push_back(msg->copy());
 
-    return SRS_SUCCESS;
+    return err;
 }
 
 srs_error_t SrsLiveSource::on_video(SrsMediaPacket* msg, bool is_sequence_header)

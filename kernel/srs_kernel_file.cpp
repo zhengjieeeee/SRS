@@ -6,18 +6,18 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-SrsFileWriter::SrsFileWriter()
+SrsDrvWriter::SrsDrvWriter()
     : _fd(-1)
     , _is_open(false)
 {
 }
 
-SrsFileWriter::~SrsFileWriter()
+SrsDrvWriter::~SrsDrvWriter()
 {
     close();
 }
 
-srs_error_t SrsFileWriter::open(const std::string& path)
+srs_error_t SrsDrvWriter::open(const std::string& path)
 {
     if (path.empty()) {
         return srs_error_new(PARSE_FAILED, "file path is empty");
@@ -38,7 +38,7 @@ srs_error_t SrsFileWriter::open(const std::string& path)
     return SRS_SUCCESS;
 }
 
-void SrsFileWriter::close()
+void SrsDrvWriter::close()
 {
     if (_fd >= 0) {
         ::close(_fd);
@@ -48,12 +48,12 @@ void SrsFileWriter::close()
     _is_open = false;
 }
 
-bool SrsFileWriter::is_open()
+bool SrsDrvWriter::is_open()
 {
     return _is_open && _fd >= 0;
 }
 
-int64_t SrsFileWriter::tellg()
+int64_t SrsDrvWriter::tellg()
 {
     if (!is_open()) {
         return -1;
@@ -62,7 +62,7 @@ int64_t SrsFileWriter::tellg()
     return static_cast<int64_t>(::lseek(_fd, 0, SEEK_CUR));
 }
 
-int64_t SrsFileWriter::file_size()
+int64_t SrsDrvWriter::file_size()
 {
     if (!is_open()) {
         return -1;
@@ -76,7 +76,7 @@ int64_t SrsFileWriter::file_size()
     return static_cast<int64_t>(st.st_size);
 }
 
-srs_error_t SrsFileWriter::lseek(off_t offset, int whence, off_t* seeked)
+srs_error_t SrsDrvWriter::lseek(off_t offset, int whence, off_t* seeked)
 {
     if (!is_open()) {
         return srs_error_new(STATE_ERROR, "file is not open");
@@ -96,7 +96,7 @@ srs_error_t SrsFileWriter::lseek(off_t offset, int whence, off_t* seeked)
     return SRS_SUCCESS;
 }
 
-srs_error_t SrsFileWriter::write(void* buf, size_t size, ssize_t* nwrite)
+srs_error_t SrsDrvWriter::write(void* buf, size_t size, ssize_t* nwrite)
 {
     if (nwrite) {
         *nwrite = 0;
@@ -130,7 +130,7 @@ srs_error_t SrsFileWriter::write(void* buf, size_t size, ssize_t* nwrite)
     return SRS_SUCCESS;
 }
 
-srs_error_t SrsFileWriter::write_fully(void* buf, size_t size, ssize_t* nwrite)
+srs_error_t SrsDrvWriter::write_fully(void* buf, size_t size, ssize_t* nwrite)
 {
     ssize_t total = 0;
     if (nwrite) {
@@ -157,7 +157,7 @@ srs_error_t SrsFileWriter::write_fully(void* buf, size_t size, ssize_t* nwrite)
     return SRS_SUCCESS;
 }
 
-srs_error_t SrsFileWriter::writev(iovec* vec, size_t cnt, ssize_t* nwrite)
+srs_error_t SrsDrvWriter::writev(iovec* vec, size_t cnt, ssize_t* nwrite)
 {
     if (!vec && cnt > 0) {
         return srs_error_new(NULL_PTR, "iovec is nullptr, cnt:%zu", cnt);

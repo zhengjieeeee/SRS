@@ -17,11 +17,11 @@ public:
     virtual int64_t file_size() = 0;
 };
 
-class SrsFileWriter : public ISrsFileWriter
+class SrsDrvWriter : public ISrsFileWriter
 {
 public:
-    SrsFileWriter();
-    ~SrsFileWriter();
+    SrsDrvWriter();
+    ~SrsDrvWriter();
 
     srs_error_t open(const std::string& path) override;
     void close() override;

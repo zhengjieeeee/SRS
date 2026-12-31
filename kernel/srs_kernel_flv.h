@@ -107,6 +107,17 @@ public:
     SrsSharedPtr<SrsMemoryBlock>    _payload;
 };
 
+/*
+ *  off   size  field                       value to write
+ *  ----  ----  --------------              ------------------------------------------------
+ *    0     1   TagType                     8 = audio | 9 = video | 18 = script(AMF0)
+ *    1     3   DataSize                    N = Data 区字节数（不含 11B 头 / 4B 尾）
+ *    4     3   Timestamp                   时间戳毫秒的低 24 位
+ *    7     1   TimestampExt                时间戳毫秒的高 8 位（ts = (ext<<24)|raw）
+ *    8     3   StreamID                    恒为 0x000000
+ *   11     N   Data                        内容由 TagType 决定，见下
+ *  11+N    4   PreviousTagSize = 11 + N
+*/
 class SrsFlvTransmuxer
 {
 public:

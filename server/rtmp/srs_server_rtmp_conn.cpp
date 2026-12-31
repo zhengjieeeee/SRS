@@ -96,6 +96,15 @@ void SrsRtmpConn::loop()
     }
 
     if (type == SrsRtmpConnType::Publish) {
+        SrsDvrConfig config;
+        SrsDvrConfigLoader::load_drv_config(config);
+
+        if ((err = _source->on_publish(config, _stream_key)) != SRS_SUCCESS) {
+            LOG_ERROR_SERVER("source on_publish failed, coro id:%s, desc:%s", _coro->get_id().c_str(), SrsError::desc_all(err).c_str());
+            _global_resource_manager->remove(this);
+            return;
+        }
+
         recv_loop(_coro.get());
     } else if (type == SrsRtmpConnType::Play) {
         _recv_coro = std::make_unique<SrsCoroutine>("rtmp-recv");
